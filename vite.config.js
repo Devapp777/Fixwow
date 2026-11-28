@@ -1,7 +1,7 @@
 import { copyFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
 // GitHub Pages project site: https://devapp777.github.io/Fixwow/ (path is case-sensitive)
 const BASE = '/Fixwow/'
@@ -20,19 +20,43 @@ function spaFallback() {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), spaFallback()],
+// Demo builds: replace the Supabase adapter with an empty module so supabase-js
+// is not even emitted into dist/ (the dynamic import sits in a dead branch).
+function demoBackendStub(connected) {
+  const STUB = '\0fixwow-supabase-stub'
+  return {
+    name: 'fixwow-demo-backend-stub',
+    enforce: 'pre',
+    resolveId(source) {
+      if (!connected && /\/adapters\/supabase(\.js)?$/.test(source)) return STUB
+    },
+    load(id) {
+      if (id === STUB) return 'export {}'
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, import.meta.dirname, 'VITE_')
+  // Compile-time switch: without Supabase keys the backend adapter is dropped
+  // from the build entirely (demo mode, localStorage only).
+  const connected = Boolean(env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY)
+  return {
+  plugins: [demoBackendStub(connected), react(), spaFallback()],
   base: BASE,
+  define: { __FW_CONNECTED__: JSON.stringify(connected) },
   build: {
     target: 'es2020',
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-dom') || id.includes('node_modules/motion-utils')) return 'motion'
+          if (id.includes('node_modules/@supabase')) return 'supabase'
           if (id.includes('node_modules/react-router')) return 'router'
           if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) return 'react'
         },
       },
     },
   },
+}
 })

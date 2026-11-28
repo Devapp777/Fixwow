@@ -33,6 +33,11 @@ export function write(key, value) {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVT, { detail: { key } }));
 }
 
+/** Announce a change without writing (the Supabase adapter uses this after mutations / realtime events). */
+export function notify(key) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVT, { detail: { key } }));
+}
+
 /** Subscribe to changes made in this tab or in other tabs. Returns an unsubscribe fn. */
 export function subscribe(cb) {
   if (typeof window === 'undefined') return () => {};
