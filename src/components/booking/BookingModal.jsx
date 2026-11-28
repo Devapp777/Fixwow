@@ -9,7 +9,9 @@ import { useApp } from '../../context/AppContext';
 import { useI18n } from '../../i18n';
 import { serviceCategories, getService } from '../../data/servicesData';
 import { checkPincode, cityName } from '../../data/cities';
-import { createBooking, joinWaitlist } from '../../lib/api';
+import { createBooking, joinWaitlist, paymentsEnabled, CONSENT_TEXT, CONSENT_VERSION } from '../../lib/api';
+import { payForBooking } from '../../lib/razorpay';
+import '../auth/auth.css';
 import { nextSevenDays } from '../../lib/slots';
 import { inr, priceLabel, formatDate } from '../../lib/format';
 import { normalizeIndianPhone, phoneError, formatIndianPhone } from '../../lib/validation';
@@ -68,6 +70,9 @@ function BookingFlow({ preset, onClose: closeBooking }) {
   const [result, setResult] = useState(null); // booking record
   const [waitlisted, setWaitlisted] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [payOnline, setPayOnline] = useState(false);
+  const [payMsg, setPayMsg] = useState('');
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e?.target ? e.target.value : e }));
   const svc = form.serviceId ? getService(form.serviceId) : null;
@@ -100,7 +105,13 @@ function BookingFlow({ preset, onClose: closeBooking }) {
     if (canNext) go(step + 1);
   };
 
+  const canPayOnline = paymentsEnabled && svc && !svc.priceUnit;
+  const wantsOnline = canPayOnline && payOnline;
   const submit = async () => {
+    if (!consent) {
+      setError('Please tick the consent box so we can use your details for this booking.');
+      return;
+    }
     setSubmitting(true);
     setError('');
     try {
@@ -123,10 +134,18 @@ function BookingFlow({ preset, onClose: closeBooking }) {
         slot: { date: form.date, window: day.windows.find((w) => w.id === form.window).label },
         notes: form.notes.trim(),
         lang,
+        consent: { text: CONSENT_TEXT, version: CONSENT_VERSION },
+        paymentMethod: wantsOnline ? 'online' : 'pay_after_service',
       });
       setResult(rec);
       setDir(1);
       setStep(4);
+      if (wantsOnline) {
+        // Booking is already saved; payment is optional and can be retried from /track.
+        payForBooking(rec.id)
+          .then((r) => setPayMsg(r.paid ? 'Payment received — thank you!' : 'Payment not completed. You can pay from the tracking page or after the service.'))
+          .catch((e) => setPayMsg(`${e.message} You can pay after the service.`));
+      }
     } catch (e) {
       setError(e.message || 'Something went wrong. Please try again or WhatsApp us.');
     } finally {
@@ -188,7 +207,7 @@ function BookingFlow({ preset, onClose: closeBooking }) {
               {t('book.next')} <ArrowRight size={16} className="arrow" />
             </button>
           ) : (
-            <button className="btn btn--primary" onClick={submit} disabled={submitting}>
+            <button className="btn btn--primary" onClick={submit} disabled={submitting} aria-disabled={!consent}>
               {submitting ? t('book.confirming') : t('book.confirm')}
               {!submitting && <Check size={16} />}
             </button>
@@ -377,6 +396,17 @@ function BookingFlow({ preset, onClose: closeBooking }) {
                 </div>
                 <p className="bk__paynote"><Info size={14} aria-hidden="true" /> {t('book.payNote')} GST included. Free cancellation up to 2 hours before your slot.</p>
               </div>
+              {canPayOnline && (
+                <fieldset className="paychoice">
+                  <legend className="sr-only">Payment</legend>
+                  <label><input type="radio" name="bk-pay" checked={!payOnline} onChange={() => setPayOnline(false)} /> <span>Pay after service<small>Cash or UPI to the technician once the job is done</small></span></label>
+                  <label><input type="radio" name="bk-pay" checked={payOnline} onChange={() => setPayOnline(true)} /> <span>Pay now — UPI, cards, netbanking<small>Secure checkout by Razorpay · full refund if we cancel</small></span></label>
+                </fieldset>
+              )}
+              <label className="consent">
+                <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); if (e.target.checked) setError(''); }} />
+                <span>{CONSENT_TEXT} <Link className="link-u link-u--static" to="/privacy" target="_blank" rel="noopener">Privacy Policy</Link></span>
+              </label>
               {pin.needsCoverageCheck && (
                 <p className="notice notice--warn" style={{ marginTop: 12 }}><CircleAlert size={16} /> {t('book.pinLiveUnmapped', { city: pin.city.name, pin: form.pincode })}</p>
               )}
@@ -394,6 +424,7 @@ function BookingFlow({ preset, onClose: closeBooking }) {
                 <p className="muted bk__done-sum">
                   {result.service.name} · {formatDate(result.slot.date + 'T12:00:00+05:30', { year: undefined })}, {result.slot.window}
                 </p>
+                {payMsg && <p className="notice" role="status">{payMsg}</p>}
                 <p className="field__hint">A coordinator confirms within 15 minutes (7 AM – 10 PM). You’ll see the technician’s name here once assigned.</p>
                 <div className="bk__done-btns">
                   <Link to={`/track/${result.id}`} className="btn btn--primary" onClick={closeBooking}>

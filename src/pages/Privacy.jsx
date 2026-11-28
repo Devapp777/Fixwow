@@ -1,6 +1,7 @@
 import usePageMeta from '../components/ui/usePageMeta';
 import { companyInfo } from '../data/companyInfo';
 import LegalLayout from './LegalLayout';
+import DataRequestForm from '../components/DataRequestForm';
 
 const g = companyInfo.grievanceOfficer;
 
@@ -32,7 +33,7 @@ const sections = [
             <tr><td>Device data: preferred city, language and theme, cart</td><td>Stored in your browser’s local storage only</td></tr>
           </tbody>
         </table>
-        <p>We do not collect payment card details on this website. We do not knowingly collect data of children under 18; bookings must be made by an adult.</p>
+        <p>We do not collect or store payment card details. If you choose to pay online, the payment is handled entirely by Razorpay; we only receive the payment status and reference. We do not knowingly collect data of children under 18; bookings must be made by an adult.</p>
       </>
     ),
   },
@@ -58,6 +59,7 @@ const sections = [
         allowed under Section 7 of the DPDP Act (for example, completing a service you asked for). You can withdraw consent at
         any time by writing to <a href={`mailto:${companyInfo.privacyEmail}`}>{companyInfo.privacyEmail}</a>; this does not affect
         processing already done. We do not send marketing messages without separate opt-in.
+        When you book, we record the exact consent text you agreed to, its version and the time you gave it.
       </p>
     ),
   },
@@ -67,7 +69,7 @@ const sections = [
     body: (
       <ul>
         <li><strong>The technician or partner workshop</strong> assigned to your job — only your name, phone, address and job details.</li>
-        <li><strong>Data Processors</strong> who help us run the service (hosting, SMS/WhatsApp messaging), bound by contract to use it only on our instructions.</li>
+        <li><strong>Data Processors</strong> who help us run the service (database hosting in India on Supabase/AWS Mumbai, SMS/WhatsApp messaging, Razorpay for optional online payments), bound by contract to use it only on our instructions.</li>
         <li><strong>Government authorities</strong> when required by law.</li>
       </ul>
     ),
@@ -97,7 +99,8 @@ const sections = [
           <li>nominate another person to exercise these rights in case of death or incapacity;</li>
           <li>grievance redressal, and to complain to the Data Protection Board of India if you are not satisfied with our response.</li>
         </ul>
-        <p>Email <a href={`mailto:${companyInfo.privacyEmail}`}>{companyInfo.privacyEmail}</a> from your registered number’s WhatsApp or include it in your email so we can verify you.</p>
+        <p>Use the form below, or email <a href={`mailto:${companyInfo.privacyEmail}`}>{companyInfo.privacyEmail}</a> from your registered number’s WhatsApp or include it in your email so we can verify you.</p>
+        <DataRequestForm />
       </>
     ),
   },
@@ -129,5 +132,5 @@ const sections = [
 
 export default function Privacy() {
   usePageMeta('Privacy policy', 'How FixWow collects, uses, keeps and protects your personal data under India’s Digital Personal Data Protection Act, 2023.');
-  return <LegalLayout title="Privacy policy" updated="26 November 2026" intro="Plain-language summary of what we collect, why, for how long, and your rights under India’s Digital Personal Data Protection Act, 2023." sections={sections} />;
+  return <LegalLayout title="Privacy policy" updated="29 November 2026" intro="Plain-language summary of what we collect, why, for how long, and your rights under India’s Digital Personal Data Protection Act, 2023." sections={sections} />;
 }
