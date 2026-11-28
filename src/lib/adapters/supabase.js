@@ -312,7 +312,16 @@ export async function createPaymentOrder({ kind = 'booking', id }) {
   const { data, error } = await supabase.functions.invoke('create-razorpay-order', {
     body: { kind, id, phoneLast4: kind === 'booking' ? trackKey(id) : null },
   });
-  if (error) throw fail(error);
+  if (error) {
+    // FunctionsHttpError keeps the Response in `context`; surface the function's own message.
+    let msg = '';
+    try {
+      msg = (await error.context?.json())?.error || '';
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(msg || 'Could not start the payment. Please pay after the service.');
+  }
   if (data?.error) throw new Error(data.error);
   return data; // { orderId, amount, currency, keyId, name, description, prefill }
 }
