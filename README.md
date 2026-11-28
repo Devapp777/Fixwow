@@ -13,6 +13,7 @@ Live site: https://devapp777.github.io/Fixwow/
 - lucide-react icons; Bricolage Grotesque / Inter / Noto Sans Kannada (Google Fonts)
 - Plain CSS: design tokens in `src/styles/tokens.css`, one stylesheet per component/page
 - oxlint for linting; sharp (dev) for image conversion
+- Optional backend: Supabase (Postgres + RLS, phone-OTP auth, Realtime, Edge Functions), Razorpay, WhatsApp Cloud API. See [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md)
 
 ## Scripts
 
@@ -22,6 +23,9 @@ Live site: https://devapp777.github.io/Fixwow/
 | `npm run build` | Production build to `dist/` (also writes `dist/404.html` SPA fallback) |
 | `npm run preview` | Serve the build at http://localhost:4173/Fixwow/ |
 | `npm run lint` | `oxlint src` (0 warnings at time of writing) |
+| `npm run db:seed` | Regenerate `supabase/seed.sql` (+ demo marketplace seed) from `src/data/` |
+| `npm run db:seed:check` | Fail if the committed seed is out of date |
+| `npm run db:test` | Apply migrations + seeds to in-memory Postgres (PGlite) and run RLS/RPC checks |
 
 ## Routes
 
@@ -34,11 +38,12 @@ Live site: https://devapp777.github.io/Fixwow/
 | `/marketplace` | All refurbished items + spares |
 | `/marketplace/cars`, `/marketplace/bikes`, `/marketplace/electronics` | WowCars (EMI calculator, valuation, 150-pt report, test drive), WowBikes, WowTronics. `/cars`, `/bikes`, `/electronics` redirect here. |
 | `/partner` | Partner programme + application |
-| `/seller/dashboard` | Seller hub (demo OTP login) |
+| `/seller/dashboard` | Seller hub (phone OTP; demo code 123456 without a backend) |
 | `/seller/:id` | Public seller profile |
-| `/track`, `/track/:bookingId` | Booking status timeline, cancel |
+| `/track`, `/track/:bookingId` | Booking status timeline, cancel, optional pay-now; live updates when connected |
+| `/account` | Customer “My bookings” (phone OTP) |
 | `/about`, `/contact`, `/privacy`, `/terms` | Company & legal (Privacy written for the DPDP Act 2023) |
-| `/ops` | Ops dashboard (demo PIN gate) |
+| `/ops` | Ops dashboard (demo: PIN gate + “Demo mode” ribbon; connected: OTP + `ops` role, realtime) |
 | `*` | 404 |
 
 ## Project layout
@@ -57,27 +62,51 @@ src/
     marketplaceData.js    DEMO sellers & listings (seed data, clearly marked)
     toolsAndSparesData.js spares catalogue
   lib/
-    api.js                data layer (bookings, orders, listings, sellers, waitlist, leads)
+    api.js                data layer facade (bookings, orders, listings, sellers, waitlist, leads)
+    adapters/local.js     demo backend: localStorage
+    adapters/supabase.js  real backend: Supabase RPCs/tables, realtime, payments, auth
+    config.js             build-time switch (isConnected, paymentsEnabled)
+    supabase.js           supabase-js client (only loaded when connected)
+    auth.js               phone-OTP auth facade + useSession()
+    razorpay.js           Checkout loader (on demand)
+    constants.js          statuses, lead types, consent text
     storage.js            namespaced localStorage + change events
     slots.js, validation.js, format.js, csv.js, whatsapp.js, useData.js
   components/             layout/, booking/, market/, motion/, ui/
   pages/                  one file (+ css) per route
+supabase/
+  migrations/             schema, RLS, RPCs (run in order)
+  seed.sql                cities, zones, rate card (generated: npm run db:seed)
+  seed_demo_marketplace.sql  optional sample sellers/listings
+  functions/              create-razorpay-order, razorpay-webhook, notify-whatsapp (Deno)
+scripts/                  gen-seed.mjs, test-sql.mjs
+docs/BACKEND_SETUP.md     owner's step-by-step backend setup
 ```
 
-## Data layer and swapping in a backend
+## Data layer: demo mode vs connected mode
 
-`src/lib/api.js` is the only module that reads or writes data. Every function is `async` and returns plain JSON, so it can be replaced by Supabase or REST calls without touching UI code:
+`src/lib/api.js` is the only module pages use for data. Each function is `async` and returns the same plain JSON in both modes:
 
-- Bookings: `createBooking`, `getBooking`, `listBookings(filters)`, `updateBookingStatus`, `assignTechnician`, `cancelBooking`
+- Bookings: `createBooking`, `getBooking(id, { phoneLast4 })`, `listBookings(filters)`, `listMyBookings`, `updateBookingStatus`, `assignTechnician`, `cancelBooking`
 - Orders: `createOrder`, `listOrders`, `updateOrderStatus`
 - Marketplace: `listListings`, `createListing`, `removeListing`, `listSellers`, `getSeller`, `getSellerByPhone`, `createSeller`, `updateSeller`
-- Growth: `joinWaitlist`, `listWaitlist`, `createLead(type, data)`, `listLeads`, `updateLeadStatus`
+- Growth: `joinWaitlist`, `listWaitlist`, `createLead(type, data)` (incl. `data_deletion`), `listLeads`, `updateLeadStatus`
+- Live/payments: `watchBooking`, `watchOps`, `createPaymentOrder`
 
-Booking IDs are date-based with a per-day sequence (`FW-YYMMDD-NNN`, IST). Status flow: `requested → confirmed → technician_assigned → en_route → in_progress → completed` (or `cancelled`), each change appended to `history[]` with a timestamp.
+| | Demo mode (no env keys – today’s live site) | Connected mode (`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` at build) |
+|---|---|---|
+| Storage | visitor’s browser (localStorage) | Supabase Postgres (Mumbai), Row Level Security on every table |
+| Booking IDs | per-browser counter | atomic per-IST-day `FW-YYMMDD-NNN` in the database |
+| Prices | client rate card | re-read from the `services` table server-side |
+| Login | any number + code `123456` | Supabase phone OTP (+91 only) |
+| `/ops` | PIN `2468` + “Demo mode” ribbon | OTP + role `ops`, realtime refresh |
+| `/track/:id` | same browser only | any device (booking device auto; else last 4 phone digits), realtime |
+| Pay now | hidden | shown only if `VITE_RAZORPAY_KEY_ID` is also set |
+| Bundle | supabase-js not included at all | supabase-js lazy-loaded in its own chunk |
 
-To move to Supabase: create tables matching these shapes (`bookings`, `orders`, `listings`, `sellers`, `waitlist`, `leads`), generate IDs server-side (sequence per day), replace each function body with a `supabase.from(...)` call, and swap `subscribe()` for Supabase Realtime so `/ops` and `/track` update live across devices. Add Supabase Auth (phone OTP) for sellers and ops, with row-level security.
+Booking status flow: `requested → confirmed → technician_assigned → en_route → in_progress → completed` (or `cancelled`), each change recorded with a timestamp (`history[]` in demo, `booking_events` in Supabase). Every booking stores the DPDP consent text version and timestamp.
 
-**Today all data lives in the visitor’s browser (localStorage).** The ops dashboard only sees bookings made in the same browser.
+Setup for the owner: **[docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md)**. Copy `.env.example` to `.env.local` to run connected locally (`.env*` files are git-ignored).
 
 ## Cities and pincodes
 
@@ -85,12 +114,12 @@ To move to Supabase: create tables matching these shapes (`bookings`, `orders`, 
 
 ## Demo-only pieces (replace before launch)
 
-- `/ops` PIN `2468` (override with `VITE_OPS_PIN`) is compiled into the bundle — not security.
-- Seller login accepts any number with OTP `123456`; no SMS is sent.
+- Demo mode only: `/ops` PIN `2468` (override with `VITE_OPS_PIN`) is compiled into the bundle — not security. Connected mode replaces it with OTP + the `ops` role.
+- Demo mode only: login accepts any number with OTP `123456`; no SMS is sent.
 - Seller names, ratings, sales counts, inspection scores and listings are sample data (`marketplaceData.js`).
 - Grievance Officer name in `companyInfo.js` is a placeholder.
 - Kannada strings are a first pass and need native review.
 
 ## Deploy
 
-Push to `main` → `.github/workflows/deploy.yml` runs `npm ci`, `npm run build`, copies `index.html` to `404.html`, adds `.nojekyll`, and publishes `dist/` to the `gh-pages` branch with `peaceiris/actions-gh-pages`. Pages source must be the `gh-pages` branch. Vite `base` is `/Fixwow/` (case-sensitive); change it in `vite.config.js` if the repo name changes.
+Push to `main` → `.github/workflows/deploy.yml` runs `npm ci`, checks the DB seed is in sync (warning only), `npm run build` (passing `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_RAZORPAY_KEY_ID` from repo secrets/variables when present – empty means demo mode), copies `index.html` to `404.html`, adds `.nojekyll`, and publishes `dist/` to the `gh-pages` branch with `peaceiris/actions-gh-pages`. Pages source must be the `gh-pages` branch. Vite `base` is `/Fixwow/` (case-sensitive); change it in `vite.config.js` if the repo name changes.

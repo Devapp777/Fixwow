@@ -28,8 +28,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check DB seed is in sync with src/data
+        run: npm run db:seed:check
+        continue-on-error: true
+
+      # Backend keys are optional. Without them the build is the localStorage
+      # demo (exactly as before). Set them under Settings → Secrets and
+      # variables → Actions (as secrets or variables) to go live on Supabase.
+      # Only public values belong here: the Supabase anon key and Razorpay key id.
       - name: Build
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID || vars.VITE_RAZORPAY_KEY_ID }}
 
       - name: SPA fallback + disable Jekyll
         run: |
