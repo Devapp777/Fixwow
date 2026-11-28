@@ -409,6 +409,19 @@ function BookingFlow({ preset, onClose: closeBooking }) {
         </motion.div>
       </AnimatePresence>
       </div>
+      <AnimatePresence>
+        {copied && (
+          <motion.p
+            className="bk-toast"
+            role="status"
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 420, damping: 28 } }}
+            exit={{ opacity: 0, y: 8, transition: { duration: 0.18 } }}
+          >
+            <span className="bk-toast__icon" aria-hidden="true"><Check size={14} /></span> Booking ID copied
+          </motion.p>
+        )}
+      </AnimatePresence>
       {footer && <footer className="modal__foot">{footer}</footer>}
     </>
   );

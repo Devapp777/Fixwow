@@ -85,3 +85,16 @@
 .wl__err {
   flex-basis: 100%;
 }
+
+.checkdraw-wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.checkdraw-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--success);
+  opacity: 0;
+}

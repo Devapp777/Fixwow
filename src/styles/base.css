@@ -694,6 +694,116 @@ select.input {
   color: var(--ink);
 }
 
+/* Button fill-sweep ---------------------------------------------------------
+   A second fill rises from below on hover; only transform animates. */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --sweep: var(--navy-900);
+  --sweep-ink: var(--paper);
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--sweep);
+  border-radius: inherit;
+  transform: translateY(102%);
+  transition: transform 520ms var(--ease-in-out);
+}
+@media (hover: hover) {
+  .btn:not([disabled]):not([aria-disabled='true']):hover::before {
+    transform: translateY(0);
+  }
+  .btn:not([disabled]):not([aria-disabled='true']):hover {
+    color: var(--sweep-ink);
+  }
+}
+.btn--primary:hover {
+  background: var(--accent);
+}
+[data-theme='dark'] .btn--primary {
+  --sweep: var(--paper);
+  --sweep-ink: var(--navy-900);
+}
+.btn--dark {
+  --sweep: var(--accent);
+  --sweep-ink: var(--accent-ink);
+}
+.btn--dark:hover,
+[data-theme='dark'] .btn--dark:hover {
+  background: var(--navy-900);
+}
+[data-theme='dark'] .btn--dark:hover {
+  background: var(--paper);
+}
+.btn--ghost {
+  --sweep: var(--ink);
+  --sweep-ink: var(--bg);
+}
+.btn--ghost:hover {
+  border-color: var(--ink);
+}
+.section--inverse .btn--ghost {
+  --sweep: var(--inverse-ink);
+  --sweep-ink: var(--navy-900);
+}
+.btn--whatsapp {
+  --sweep: #166b39;
+  --sweep-ink: #fff;
+}
+
+/* Arrow micro-interactions: arrows slip out and re-enter on hover. */
+@keyframes arrow-slip {
+  0% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+  46% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(3px);
+    opacity: 1;
+  }
+}
+@keyframes arrow-slip-diag {
+  0% {
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(110%, -110%);
+    opacity: 0;
+  }
+  46% {
+    transform: translate(-110%, 110%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(2px, -2px);
+    opacity: 1;
+  }
+}
+@media (hover: hover) {
+  .btn:hover svg.arrow,
+  .link-u:hover > svg:last-child {
+    animation: arrow-slip 520ms var(--ease-in-out) forwards;
+  }
+  .vert:hover .vert__cta svg,
+  .svcrow:hover .svcrow__arrow {
+    animation: arrow-slip-diag 560ms var(--ease-in-out) forwards;
+  }
+}
+.link-u > svg {
+  transition: transform var(--t-base) var(--ease-out);
+}
+
 /* Reduced motion ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *,

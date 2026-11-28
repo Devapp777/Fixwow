@@ -16,6 +16,7 @@
   }
 }
 .modal {
+  position: relative;
   width: 100%;
   min-width: 0;
   justify-self: center;

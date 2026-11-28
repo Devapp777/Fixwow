@@ -4,6 +4,7 @@ import SellerBadge from '../ui/SellerBadge';
 import { calculateSellerBadge } from '../../data/marketplaceData';
 import { inr } from '../../lib/format';
 import { useApp } from '../../context/AppContext';
+import Tilt from '../motion/Tilt';
 
 const FALLBACK = 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=700&q=70';
 
@@ -12,6 +13,7 @@ export default function ProductCard({ product, seller, actions, priceFormat = in
   const { badge } = calculateSellerBadge(seller);
   const off = product.originalPrice ? Math.round((1 - product.price / product.originalPrice) * 100) : 0;
   return (
+    <Tilt max={4} className="pcard-tilt">
     <article className="pcard">
       <div className="pcard__media">
         <img
@@ -60,5 +62,6 @@ export default function ProductCard({ product, seller, actions, priceFormat = in
         {product.demo && <span className="tag tag--demo pcard__demo">Sample listing</span>}
       </div>
     </article>
+    </Tilt>
   );
 }

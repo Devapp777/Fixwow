@@ -353,3 +353,7 @@
 .v-results-head h2 {
   font-size: var(--fs-lg);
 }
+
+.pcard-tilt .pcard {
+  height: 100%;
+}
