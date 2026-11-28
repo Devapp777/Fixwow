@@ -12,6 +12,7 @@ import useMarket from '../lib/useMarket';
 import { WOW_BIKES_BRANDS } from '../data/marketplaceData';
 import './pages.css';
 import './vertical.css';
+import SplitText from '../components/motion/SplitText';
 
 function bikeType(b) {
   const t = `${b.title} ${b.specs}`.toLowerCase();
@@ -43,7 +44,7 @@ export default function MarketBikes() {
         <div className="container">
           <ol className="crumbs"><li><Link to="/">Home</Link></li><li><Link to="/marketplace">Buy & sell</Link></li><li aria-current="page">WowBikes</li></ol>
           <div className="vhero">
-            <h1>Two-wheelers, inspected by mechanics.</h1>
+            <SplitText as="h1" text="Two-wheelers, inspected by mechanics." />
             <div>
               <p className="lede">Motorcycles, scooters and EVs that passed our 80-point check — with a 3-month warranty and a free test ride at your door.</p>
               <ul className="vperks" role="list"><li><Check size={15} /> 80-point inspection</li><li><Check size={15} /> 3-month warranty</li><li><Check size={15} /> Instant ownership transfer</li></ul>

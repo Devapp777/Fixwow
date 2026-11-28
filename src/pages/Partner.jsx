@@ -8,6 +8,7 @@ import { ALL_CITIES } from '../data/cities';
 import { companyInfo } from '../data/companyInfo';
 import './pages.css';
 import './partner.css';
+import SplitText from '../components/motion/SplitText';
 
 const TYPES = [
   { id: 'Skilled technician', icon: Wrench, h: 'Technicians', p: 'Electricians, mechanics, plumbers, AC and appliance technicians, painters, cleaners.' },
@@ -26,7 +27,7 @@ export default function Partner() {
         <div className="container page-head__grid">
           <div>
             <ol className="crumbs"><li><Link to="/">Home</Link></li><li aria-current="page">Partner with us</li></ol>
-            <h1>Your skills. Our customers.</h1>
+            <SplitText as="h1" text="Your skills. Our customers." />
           </div>
           <div>
             <p className="lede">We find the customers, schedule the jobs and collect the reviews. You do great work and grow a steady income — in Bengaluru today, across Karnataka next.</p>
@@ -57,7 +58,7 @@ export default function Partner() {
         <div className="container split">
           <div>
             <p className="eyebrow eyebrow--accent">What you get</p>
-            <h2 className="display" style={{ marginTop: 12 }}>Built for people who fix things for a living.</h2>
+            <SplitText as="h2" className="display" style={{ marginTop: 12 }} text="Built for people who fix things for a living." />
           </div>
           <ul className="pprops" role="list">
             {PROPS.map((p) => <li key={p}><Check size={18} /> {p}</li>)}
@@ -67,7 +68,7 @@ export default function Partner() {
 
       <section className="section">
         <div className="container">
-          <div className="section-head"><div><p className="eyebrow eyebrow--accent">How it works</p><h2>Three steps to your first job.</h2></div></div>
+          <div className="section-head"><div><p className="eyebrow eyebrow--accent">How it works</p><SplitText as="h2" text="Three steps to your first job." /></div></div>
           <ol className="psteps" role="list">
             {[['Register', 'Two-minute form. No fee, no paperwork upfront.'], ['Verify', 'A partner manager calls within 24 hours for ID, skills check and a short orientation.'], ['Get jobs', 'Accept jobs near you on WhatsApp. Build ratings, earn more.']].map(([h, p], i) => (
               <Reveal as="li" key={h} delay={i * 0.08}><span className="num">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p className="muted">{p}</p></Reveal>

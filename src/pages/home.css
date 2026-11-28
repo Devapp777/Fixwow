@@ -210,11 +210,28 @@
   padding: var(--s-5) var(--s-2);
   border-bottom: 1px solid var(--rule);
   position: relative;
-  transition: background-color var(--t-base) var(--ease-out), padding var(--t-base) var(--ease-out);
+  isolation: isolate;
 }
-.svcrow:hover {
+.svcrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--accent-wash);
-  padding-left: var(--s-4);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 480ms var(--ease-in-out);
+}
+.svcrow:hover::before {
+  transform: scaleY(1);
+}
+.svcrow__n,
+.svcrow__main {
+  transition: transform 480ms var(--ease-out);
+}
+.svcrow:hover .svcrow__n,
+.svcrow:hover .svcrow__main {
+  transform: translateX(var(--s-3));
 }
 .svcrow__n {
   font-size: var(--fs-sm);
@@ -274,64 +291,146 @@
   }
 }
 
-/* HOW */
-.how {
+/* MANIFESTO */
+.manifesto__grid {
+  display: grid;
+  gap: var(--s-5);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .manifesto__grid {
+    grid-template-columns: 3fr 9fr;
+    column-gap: var(--s-8);
+  }
+  .manifesto__grid .eyebrow {
+    margin-top: 0.9em;
+  }
+}
+.manifesto__text {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.1rem + 2.2vw, 3.1rem);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  font-weight: 550;
+  color: var(--ink);
+  max-width: 30ch;
+}
+
+/* HOW: horizontal track */
+.how .hscroll--stack {
+  padding-block: var(--section-y);
+}
+.how .hscroll__sticky {
+  padding-top: var(--header-h);
+  gap: var(--s-5);
+}
+.how .hscroll__sticky .how__head .display {
+  font-size: var(--fs-xl);
+  max-width: 30ch;
+}
+.how__head {
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: var(--s-6);
+}
+.how .hscroll__sticky .how__head {
+  margin-bottom: 0;
+}
+.how__head .display {
+  font-size: var(--fs-2xl);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: 22ch;
+}
+.how__media {
+  border-radius: var(--r-lg);
+  aspect-ratio: 5 / 4;
+  flex: none;
+}
+.hscroll__track .how__media {
+  width: min(44vw, 620px);
+  aspect-ratio: auto;
+  height: min(50vh, 440px);
+}
+.how__card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding: var(--s-6);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  min-height: 260px;
+}
+.hscroll__track .how__card {
+  width: clamp(300px, 26vw, 380px);
+  height: min(50vh, 440px);
+}
+.how__card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.how__n {
+  font-size: clamp(2.4rem, 1.8rem + 2vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.how__card h3 {
+  font-size: var(--fs-lg);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--s-2);
+}
+.how__card p {
+  color: var(--muted);
+}
+.how__card--link {
+  background: var(--inverse-bg);
+  color: var(--inverse-ink);
+  border-color: transparent;
+}
+.how__card--link .how__n {
+  color: var(--orange-400);
+}
+.how__link-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s-3);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.how__card--link:hover .svcrow__arrow {
+  color: var(--orange-400);
+}
+
+/* FAQ */
+.faq {
   display: grid;
   gap: var(--s-7);
 }
 @media (min-width: 960px) {
-  .how {
-    grid-template-columns: 6fr 5fr;
+  .faq {
+    grid-template-columns: 4fr 7fr;
     gap: var(--s-8);
-    align-items: center;
+    align-items: start;
+  }
+  .faq__aside {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-6));
   }
 }
-.how__media {
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  aspect-ratio: 5 / 4;
-}
-.how__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.how__copy {
+.faq__aside {
   display: grid;
-  gap: var(--s-5);
+  gap: var(--s-4);
   justify-items: start;
-}
-.how__copy .display {
-  font-size: var(--fs-xl);
-  line-height: 1.12;
-}
-.how__steps {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  width: 100%;
-}
-.how__step {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: var(--s-3);
-  padding: var(--s-4) 0;
-  border-top: 1px solid var(--rule);
-}
-.how__n {
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--accent-text);
-}
-.how__step h3 {
-  font-size: var(--fs-md);
-  margin-bottom: 4px;
-}
-.how__step p {
-  font-size: var(--fs-sm);
-  color: var(--muted);
 }
 
 /* MARKET VERTICALS */
@@ -374,7 +473,14 @@
   background: linear-gradient(180deg, rgba(7, 21, 38, 0) 30%, rgba(7, 21, 38, 0.85) 100%);
 }
 .vert:hover img {
-  transform: scale(1.05);
+  transform: scale(1.06);
+}
+.verts .tilt,
+.verts .tilt__inner {
+  height: 100%;
+}
+.verts .tilt__inner {
+  border-radius: var(--r-lg);
 }
 .vert__body {
   position: absolute;

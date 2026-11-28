@@ -11,6 +11,7 @@ import useMarket from '../lib/useMarket';
 import { WOW_TRONICS_BRANDS } from '../data/marketplaceData';
 import './pages.css';
 import './vertical.css';
+import SplitText from '../components/motion/SplitText';
 
 const SUBS = ['All', 'Mobiles', 'Laptops', 'Desktops', 'Home Appliances', 'TVs & ACs'];
 
@@ -33,7 +34,7 @@ export default function MarketElectronics() {
         <div className="container">
           <ol className="crumbs"><li><Link to="/">Home</Link></li><li><Link to="/marketplace">Buy & sell</Link></li><li aria-current="page">WowTronics</li></ol>
           <div className="vhero">
-            <h1>Refurbished tech that’s been on our bench.</h1>
+            <SplitText as="h1" text="Refurbished tech that’s been on our bench." />
             <div>
               <p className="lede">Phones, laptops, TVs and appliances after 40-point diagnostics in our electronics lab. Warranty on every item, 7-day returns.</p>
               <ul className="vperks" role="list"><li><Check size={15} /> 40-point diagnostics</li><li><Check size={15} /> 3–6 month warranty</li><li><Check size={15} /> Free installation</li></ul>

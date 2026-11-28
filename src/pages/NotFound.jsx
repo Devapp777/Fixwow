@@ -3,6 +3,7 @@ import './pages.css';
 import { ArrowRight } from 'lucide-react';
 import usePageMeta from '../components/ui/usePageMeta';
 import { useApp } from '../context/AppContext';
+import SplitText from '../components/motion/SplitText';
 
 export default function NotFound() {
   usePageMeta('Page not found');
@@ -12,7 +13,7 @@ export default function NotFound() {
       <div className="container nf">
         <p className="num nf__code" aria-hidden="true">404</p>
         <div>
-          <h1 className="display">This page needs a repair we can’t do.</h1>
+          <SplitText as="h1" className="display" text="This page needs a repair we can’t do." />
           <p className="lede" style={{ marginTop: 16 }}>The link may be old or mistyped. Here’s where most people were headed:</p>
           <ul className="nf__links" role="list">
             <li><Link className="link-u link-u--static" to="/services">Services & rate card</Link></li>

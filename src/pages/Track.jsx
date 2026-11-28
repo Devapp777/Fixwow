@@ -14,6 +14,7 @@ import { waLink } from '../lib/whatsapp';
 import { companyInfo } from '../data/companyInfo';
 import './pages.css';
 import './track.css';
+import SplitText from '../components/motion/SplitText';
 
 function TrackSearch({ initial = '' }) {
   const [id, setId] = useState(initial);
@@ -39,7 +40,7 @@ export default function Track() {
       <header className="page-head">
         <div className="container">
           <ol className="crumbs"><li><Link to="/">Home</Link></li><li aria-current="page">Track</li></ol>
-          <h1>Track a booking</h1>
+          <SplitText as="h1" text="Track a booking" />
           <p className="lede">Enter the booking ID from your confirmation (it looks like FW-261126-001).</p>
           <div style={{ marginTop: 24 }}><TrackSearch /></div>
         </div>

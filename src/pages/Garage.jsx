@@ -8,6 +8,8 @@ import { getService } from '../data/servicesData';
 import { inr } from '../lib/format';
 import './pages.css';
 import './garage.css';
+import SplitText from '../components/motion/SplitText';
+import ImageReveal from '../components/motion/ImageReveal';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -52,7 +54,7 @@ export default function Garage() {
         <div className="container page-head__grid">
           <div>
             <ol className="crumbs"><li><Link to="/">Home</Link></li><li aria-current="page">Mega Garage</li></ol>
-            <h1>At your door, or in our garage.</h1>
+            <SplitText as="h1" text="At your door, or in our garage." />
           </div>
           <div>
             <p className="lede">Minor job? We fix it where it stands. Major job? We pick it up, repair it in our Chokkana Halli workshop, and bring it back. You never drive to a service centre.</p>
@@ -86,13 +88,13 @@ export default function Garage() {
           <div className="section-head">
             <div>
               <p className="eyebrow eyebrow--accent">Inside the workshop</p>
-              <h2>What the Mega Garage can do.</h2>
+              <SplitText as="h2" text="What the Mega Garage can do." />
             </div>
             <p className="lede">Our central hub at Chokkana Halli, plus certified partner workshops for overflow.</p>
           </div>
-          <Reveal className="gimg">
+          <ImageReveal className="gimg">
             <img src={`${BASE}img/workshop-1280.webp`} srcSet={`${BASE}img/workshop-720.webp 720w, ${BASE}img/workshop-1280.webp 1280w`} sizes="100vw" width="1280" height="714" loading="lazy" decoding="async" alt="Service bays with hydraulic lifts and diagnostic equipment" />
-          </Reveal>
+          </ImageReveal>
           <RevealGroup className="gcaps">
             {CAPS.map(([h, p, list], i) => (
               <RevealItem key={h} className="gcap">
@@ -110,7 +112,7 @@ export default function Garage() {
         <div className="container split">
           <div>
             <p className="eyebrow eyebrow--accent"><MapPin size={14} /> Flagship workshop</p>
-            <h2 className="display" style={{ marginTop: 12 }}>FixWow Central Garage</h2>
+            <SplitText as="h2" className="display" style={{ marginTop: 12 }} text="FixWow Central Garage" />
           </div>
           <div className="stack">
             <p className="lede">{companyInfo.address.fullAddress}. Walk in with your vehicle, or call for free pickup or a flatbed tow.</p>

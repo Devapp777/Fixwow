@@ -11,6 +11,7 @@ import { useI18n } from '../i18n';
 import { inr, priceLabel } from '../lib/format';
 
 import './services.css';
+import SplitText from '../components/motion/SplitText';
 
 export default function Services() {
   const { category: catId } = useParams();
@@ -35,7 +36,7 @@ export default function Services() {
             {active && <li aria-current="page">{active.shortName}</li>}
           </ol>
           <div className="page-head__grid">
-            <h1>{active ? active.shortName : 'The rate card, in full.'}</h1>
+            <SplitText as="h1" key={active?.id || 'all'} text={active ? active.shortName : 'The rate card, in full.'} />
             <div>
               <p className="lede">
                 {active
@@ -76,7 +77,7 @@ export default function Services() {
             <Reveal className="svc-cat__head">
               <span className="svc-cat__n num">{String(serviceCategories.indexOf(cat) + 1).padStart(2, '0')}</span>
               <div>
-                <h2 id={`cat-${cat.id}`}>{cat.name}</h2>
+                <SplitText as="h2" id={`cat-${cat.id}`} text={cat.name} />
                 <p className="muted">{cat.tagline}</p>
               </div>
               {!active && <Link className="link-u link-u--static svc-cat__link" to={`/services/${cat.id}`}>Only {cat.shortName.toLowerCase()} <ArrowRight size={15} /></Link>}
@@ -106,7 +107,7 @@ export default function Services() {
                           {s.originalPrice && <s className="muted">{inr(s.originalPrice)}</s>}
                         </p>
                         {s.priceUnit && <p className="field__hint">Free inspection, final quote on site</p>}
-                        <button className="btn btn--dark btn--sm" onClick={() => openBooking({ serviceId: s.id })}>
+                        <button className="btn btn--dark btn--sm" data-cursor="Book" onClick={() => openBooking({ serviceId: s.id })}>
                           {t('cta.bookNow')} <ArrowRight size={15} className="arrow" />
                         </button>
                       </div>
@@ -121,7 +122,7 @@ export default function Services() {
 
       <section className="section section--inverse">
         <div className="container svc-cta">
-          <h2 className="display">Can’t find your job on the list?</h2>
+          <SplitText as="h2" className="display" text="Can’t find your job on the list?" />
           <div className="svc-cta__side">
             <p>Tell us what’s wrong. If it’s repairable, we’ll quote it before anyone visits.</p>
             <div className="cta-row">

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import './pages.css';
+import SplitText from '../components/motion/SplitText';
 
 export default function LegalLayout({ title, updated, intro, sections }) {
   return (
@@ -7,7 +8,7 @@ export default function LegalLayout({ title, updated, intro, sections }) {
       <header className="page-head">
         <div className="container">
           <ol className="crumbs"><li><Link to="/">Home</Link></li><li aria-current="page">{title}</li></ol>
-          <h1>{title}</h1>
+          <SplitText as="h1" text={title} />
           <p className="legal-meta">Last updated {updated}</p>
           {intro && <p className="lede" style={{ marginTop: 16 }}>{intro}</p>}
         </div>

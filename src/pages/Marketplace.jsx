@@ -12,6 +12,7 @@ import useMarket from '../lib/useMarket';
 import { toolsAndSpares } from '../data/toolsAndSparesData';
 import { inr } from '../lib/format';
 import { useApp } from '../context/AppContext';
+import SplitText from '../components/motion/SplitText';
 
 const BASE = import.meta.env.BASE_URL;
 const CATS = [
@@ -54,7 +55,7 @@ export default function Marketplace() {
         <div className="container">
           <ol className="crumbs"><li><Link to="/">Home</Link></li><li aria-current="page">Buy & sell</li></ol>
           <div className="page-head__grid">
-            <h1>Second-hand, first-rate.</h1>
+            <SplitText as="h1" text="Second-hand, first-rate." />
             <div>
               <p className="lede">Every item is inspected by FixWow technicians, priced below new, and sold with a written warranty. Delivery and installation are free above ₹999.</p>
               <ul className="vperks" role="list"><li><Check size={15} /> Quality checked</li><li><Check size={15} /> Warranty included</li><li><Check size={15} /> 7-day returns</li></ul>
@@ -102,7 +103,7 @@ export default function Marketplace() {
           <div className="section-head">
             <div>
               <p className="eyebrow eyebrow--accent">Genuine spares & tools</p>
-              <h2 id="sp-h">The parts our technicians use.</h2>
+              <SplitText as="h2" id="sp-h" text="The parts our technicians use." />
             </div>
             <p className="lede">OEM-grade spares and professional tools, at the prices we pay suppliers plus a small margin.</p>
           </div>

@@ -14,6 +14,7 @@ import { WOW_CARS_BRANDS, WOW_CARS_BODY_TYPES, WOW_CARS_BUDGETS } from '../data/
 import { inr, inrCompact } from '../lib/format';
 import './pages.css';
 import './vertical.css';
+import SplitText from '../components/motion/SplitText';
 
 const BASE = import.meta.env.BASE_URL;
 const BUDGET_TEST = {
@@ -79,7 +80,7 @@ export default function MarketCars() {
           <div className="vhero">
             <div>
               <img className="vhero__logo" src={`${BASE}img/wowcars-logo.webp`} alt="WowCars — pre-owned cars you can trust" width="560" height="315" />
-              <h1>Pre-owned cars, checked 150 ways.</h1>
+              <SplitText as="h1" text="Pre-owned cars, checked 150 ways." />
             </div>
             <div>
               <p className="lede">Single-owner cars, inspected at our garage, with a 6-month engine & gearbox warranty. Test drive at your door; we handle the RC transfer.</p>
@@ -110,7 +111,7 @@ export default function MarketCars() {
         </div>
 
         <div className="v-results-head">
-          <h2>Cars in Bengaluru</h2>
+          <SplitText as="h2" text="Cars in Bengaluru" />
           <span className="fbar__count" aria-live="polite">{loading ? 'Loading…' : `${shown.length} of ${items.length}`}</span>
         </div>
         {loading ? (
@@ -142,7 +143,7 @@ export default function MarketCars() {
         <div className="container v-tools">
           <Reveal className="v-tool">
             <p className="eyebrow eyebrow--accent">Car loan</p>
-            <h2>What will the EMI be?</h2>
+            <SplitText as="h2" text="What will the EMI be?" />
             <div className="v-sliders">
               <Slider label="Car price" value={loan.price} min={100000} max={2500000} step={10000} format={inrCompact} onChange={(v) => setLoan({ ...loan, price: v, down: Math.min(loan.down, v) })} />
               <Slider label="Down payment" value={loan.down} min={0} max={loan.price} step={10000} format={inrCompact} onChange={(v) => setLoan({ ...loan, down: v })} />
@@ -160,7 +161,7 @@ export default function MarketCars() {
 
           <Reveal className="v-tool" delay={0.08}>
             <p className="eyebrow eyebrow--accent">Selling your car?</p>
-            <h2>Get an indicative price in 10 seconds.</h2>
+            <SplitText as="h2" text="Get an indicative price in 10 seconds." />
             <form className="form-grid" onSubmit={calcVal}>
               <div className="form-grid form-grid--2">
                 <label className="field"><span className="field__label">Brand</span><select className="input" value={val.brand} onChange={(e) => setVal({ ...val, brand: e.target.value })}>{Object.keys(VAL_BASE).map((b) => <option key={b}>{b}</option>)}</select></label>
@@ -183,7 +184,7 @@ export default function MarketCars() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <div><p className="eyebrow eyebrow--accent">Why WowCars</p><h2>What every car comes with.</h2></div>
+            <div><p className="eyebrow eyebrow--accent">Why WowCars</p><SplitText as="h2" text="What every car comes with." /></div>
           </div>
           <dl className="promises">
             {[

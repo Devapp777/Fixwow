@@ -7,6 +7,7 @@ import { createLead } from '../lib/api';
 import { normalizeIndianPhone } from '../lib/validation';
 import { waLink } from '../lib/whatsapp';
 import './pages.css';
+import SplitText from '../components/motion/SplitText';
 
 export default function Contact() {
   usePageMeta('Contact FixWow', `Call ${companyInfo.phone}, WhatsApp, or visit us at Chokkana Halli, Bengaluru 560064. Open ${companyInfo.operatingHours}.`);
@@ -30,7 +31,7 @@ export default function Contact() {
         <div className="container page-head__grid">
           <div>
             <ol className="crumbs"><li><Link to="/">Home</Link></li><li aria-current="page">Contact</li></ol>
-            <h1>Talk to a person, not a bot.</h1>
+            <SplitText as="h1" text="Talk to a person, not a bot." />
           </div>
           <p className="lede">Call or WhatsApp for anything — bookings, quotes, a technician running late. We answer {companyInfo.hours[0].time}, every day.</p>
         </div>

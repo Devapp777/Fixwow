@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { Reveal } from '../components/motion/Reveal';
 import usePageMeta from '../components/ui/usePageMeta';
 import { companyInfo } from '../data/companyInfo';
 import { serviceCategories, ALL_SERVICES, LOWEST_VISIT_PRICE } from '../data/servicesData';
 import { ALL_CITIES, LIVE_CITIES } from '../data/cities';
 import { inr } from '../lib/format';
 import './pages.css';
+import SplitText from '../components/motion/SplitText';
+import ImageReveal from '../components/motion/ImageReveal';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -18,7 +19,7 @@ export default function About() {
         <div className="container page-head__grid">
           <div>
             <ol className="crumbs"><li><Link to="/">Home</Link></li><li aria-current="page">About</li></ol>
-            <h1>Repairs, done the way we’d want them done at home.</h1>
+            <SplitText as="h1" text="Repairs, done the way we’d want them done at home." />
           </div>
           <p className="lede">FixWow is a doorstep repair and home services company from Chokkana Halli, Bengaluru. We fix vehicles, appliances and homes — and we refurbish and resell what can be saved.</p>
         </div>
@@ -26,11 +27,11 @@ export default function About() {
 
       <section className="section">
         <div className="container split">
-          <Reveal>
-            <img src={`${BASE}img/workshop-1280.webp`} width="1280" height="714" loading="lazy" decoding="async" alt="FixWow-style service workshop with cars on lifts" style={{ borderRadius: 14, aspectRatio: '4 / 3', objectFit: 'cover', width: '100%' }} />
-          </Reveal>
+          <ImageReveal style={{ borderRadius: 14, aspectRatio: '4 / 3' }}>
+            <img src={`${BASE}img/workshop-1280.webp`} width="1280" height="714" loading="lazy" decoding="async" alt="FixWow-style service workshop with cars on lifts" />
+          </ImageReveal>
           <div className="prose">
-            <h2 style={{ marginTop: 0 }}>What we do</h2>
+            <SplitText as="h2" style={{ marginTop: 0 }} text="What we do" />
             <p>Most households lose a day to every repair: finding someone, haggling, waiting, and hoping it holds. We publish a rate card, send a verified technician in a two-hour window, and take payment only once the job is done.</p>
             <ul>
               <li><strong>Doorstep services</strong> across {serviceCategories.length} trades — {serviceCategories.map((c) => c.shortName.toLowerCase()).join(', ')}.</li>
@@ -39,7 +40,7 @@ export default function About() {
               <li><strong>Genuine spares and tools</strong> for technicians and DIY customers.</li>
               <li><strong>A partner network</strong> of independent technicians, workshops and dealers who get jobs through FixWow.</li>
             </ul>
-            <h2>Where we are</h2>
+            <SplitText as="h2" text="Where we are" />
             <p>We’re live in {LIVE_CITIES.map((c) => c.name).join(', ')} and are opening across Karnataka next — {ALL_CITIES.filter((c) => c.status !== 'live').map((c) => c.name).join(', ')}. After Karnataka, the rest of India.</p>
             <p>Head office: {companyInfo.address.fullAddress}.</p>
           </div>
@@ -56,7 +57,7 @@ export default function About() {
 
       <section className="section section--inverse">
         <div className="container svc-cta" style={{ display: 'grid', gap: 24 }}>
-          <h2 className="display">Want to work with us?</h2>
+          <SplitText as="h2" className="display" text="Want to work with us?" />
           <div className="cta-row">
             <Link to="/partner" className="btn btn--primary btn--lg">Become a partner <ArrowRight size={18} className="arrow" /></Link>
             <Link to="/contact" className="btn btn--ghost btn--lg">Contact the team</Link>
