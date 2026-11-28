@@ -1,8 +1,16 @@
+/**
+ * DEMO DATA – NOT REAL SELLERS OR LISTINGS.
+ * Seller names, phone numbers, sales counts, ratings, inspection scores and
+ * listings below are illustrative samples for the prototype. They seed the
+ * localStorage data layer (src/lib/api.js) on first load and must be replaced
+ * with real records from the backend before launch. Product photos are stock
+ * images; seller avatars are generated from initials (no stock faces).
+ */
 export const INITIAL_SELLERS = [
   {
     id: "seller-1",
     name: "Ramesh Auto Care",
-    photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+    photo: "",
     phone: "+91 98451 22345",
     location: "Chokkana Halli, Bengaluru",
     businessName: "Ramesh Auto Care & Pre-Owned Vehicles",
@@ -10,12 +18,12 @@ export const INITIAL_SELLERS = [
     memberSince: "March 2024",
     totalSales: 48,
     rating: 4.9,
-    isPhotoUploaded: true,
+    isPhotoUploaded: false,
   },
   {
     id: "seller-2",
     name: "Pooja Electronics & Appliances",
-    photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80",
+    photo: "",
     phone: "+91 98860 77123",
     location: "Yelahanka New Town, Bengaluru",
     businessName: "Pooja Home Appliances Refurb Hub",
@@ -23,12 +31,12 @@ export const INITIAL_SELLERS = [
     memberSince: "June 2024",
     totalSales: 32,
     rating: 4.8,
-    isPhotoUploaded: true,
+    isPhotoUploaded: false,
   },
   {
     id: "seller-3",
     name: "TechNova IT Systems",
-    photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+    photo: "",
     phone: "+91 97400 99881",
     location: "Hebbal & Manyata Tech Park",
     businessName: "TechNova IT Systems & Laptops",
@@ -36,7 +44,7 @@ export const INITIAL_SELLERS = [
     memberSince: "January 2025",
     totalSales: 64,
     rating: 5.0,
-    isPhotoUploaded: true,
+    isPhotoUploaded: false,
   },
   {
     id: "seller-4",
@@ -455,7 +463,7 @@ export const INITIAL_MARKETPLACE_PRODUCTS = [
     price: 148000,
     originalPrice: 195000,
     emi: "3,800",
-    image: "https://images.unsplash.com/photo-1558981408-db0ecd8a1ee4?auto=format&fit=crop&w=700&q=80",
+    image: "https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=700&q=80",
     specs: "Dual Channel ABS • 16,500 km • Alloy Wheels • Tubeless Tyres • 2021 Model",
     condition: "Certified Pristine",
     year: "2021",
@@ -495,7 +503,7 @@ export const INITIAL_MARKETPLACE_PRODUCTS = [
     price: 118000,
     originalPrice: 155000,
     emi: "3,100",
-    image: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=700&q=80",
+    image: "https://images.unsplash.com/photo-1609630875171-b1321377ee65?auto=format&fit=crop&w=700&q=80",
     specs: "155cc VVA Engine • 18,000 km • Racing Blue • Slipper Clutch",
     condition: "Certified Grade A",
     year: "2020",
@@ -515,7 +523,7 @@ export const INITIAL_MARKETPLACE_PRODUCTS = [
     price: 165000,
     originalPrice: 220000,
     emi: "4,200",
-    image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=700&q=80",
+    image: "https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?auto=format&fit=crop&w=700&q=80",
     specs: "30 PS Liquid Cooled • 14,200 km • WP Apex Suspension • Full Service Log",
     condition: "Certified Pristine",
     year: "2021",
@@ -535,7 +543,7 @@ export const INITIAL_MARKETPLACE_PRODUCTS = [
     price: 89000,
     originalPrice: 135000,
     emi: "2,350",
-    image: "https://images.unsplash.com/photo-1558981408-db0ecd8a1ee4?auto=format&fit=crop&w=700&q=80",
+    image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=700&q=80",
     specs: "105 km Real Range • 8,200 km • Warp Mode • Touchscreen Dashboard with Maps",
     condition: "Like New",
     year: "2023",
@@ -717,44 +725,26 @@ export const INITIAL_MARKETPLACE_PRODUCTS = [
 ];
 
 /**
- * Calculates profile completion percentage and verification badge tier
- * Criteria:
- * - New Seller (gray): Incomplete profile
- * - Verified Seller (blue checkmark): photo, name, phone, and location filled
- * - Trusted Seller (gold star): ALL fields including business name and description complete
+ * Profile completion % and verification badge tier.
+ * - New Seller (grey): name, phone or location missing
+ * - Verified Seller (blue tick): name + OTP-verified phone + location
+ * - Trusted Seller (gold star): verified + registered business name + description
+ * A photo/logo adds to the completion score but is not required for a badge
+ * (initials avatars are used when there is no photo).
  */
 export function calculateSellerBadge(seller) {
   if (!seller) return { badge: "new", percentage: 0, checklist: [] };
-
-  const hasPhoto = Boolean(seller.photo && seller.photo.trim() !== "");
-  const hasName = Boolean(seller.name && seller.name.trim() !== "");
-  const hasPhone = Boolean(seller.phone && seller.phone.trim() !== "");
-  const hasLocation = Boolean(seller.location && seller.location.trim() !== "");
-  const hasBusinessName = Boolean(seller.businessName && seller.businessName.trim() !== "");
-  const hasBusinessDesc = Boolean(seller.businessDesc && seller.businessDesc.trim() !== "");
-
+  const has = (v) => Boolean(v && String(v).trim() !== "");
   const checklist = [
-    { label: "Profile Photo Uploaded", completed: hasPhoto, weight: 20 },
-    { label: "Full Display Name", completed: hasName, weight: 20 },
-    { label: "Verified Phone Number", completed: hasPhone, weight: 20 },
-    { label: "City & Service Area", completed: hasLocation, weight: 15 },
-    { label: "Registered Business Name", completed: hasBusinessName, weight: 15 },
-    { label: "Detailed Business Description", completed: hasBusinessDesc, weight: 10 },
+    { label: "Full display name", completed: has(seller.name), weight: 20 },
+    { label: "OTP-verified phone number", completed: has(seller.phone), weight: 20 },
+    { label: "City & service area", completed: has(seller.location), weight: 20 },
+    { label: "Registered business name", completed: has(seller.businessName), weight: 15 },
+    { label: "Business description", completed: has(seller.businessDesc), weight: 15 },
+    { label: "Profile photo or shop logo", completed: has(seller.photo), weight: 10 },
   ];
-
-  let percentage = 0;
-  checklist.forEach(item => {
-    if (item.completed) percentage += item.weight;
-  });
-
-  let badge = "new";
-  if (hasPhoto && hasName && hasPhone && hasLocation && hasBusinessName && hasBusinessDesc) {
-    badge = "trusted"; // Trusted Seller (gold star)
-  } else if (hasPhoto && hasName && hasPhone && hasLocation) {
-    badge = "verified"; // Verified Seller (blue checkmark)
-  } else {
-    badge = "new"; // New Seller (gray)
-  }
-
-  return { badge, percentage, checklist };
+  const percentage = checklist.reduce((acc, i) => acc + (i.completed ? i.weight : 0), 0);
+  const verified = checklist.slice(0, 3).every((i) => i.completed);
+  const trusted = verified && checklist[3].completed && checklist[4].completed;
+  return { badge: trusted ? "trusted" : verified ? "verified" : "new", percentage, checklist };
 }

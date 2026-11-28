@@ -1,11 +1,15 @@
+/**
+ * FixWow rate card – the single source of truth for every service price shown
+ * in the app (service pages, booking flow, quick help). Prices are in INR,
+ * labour only; spare parts are quoted separately before fitting.
+ */
 export const serviceCategories = [
   {
     id: "automobile",
+    shortName: "Bikes & cars",
     name: "Automobile Care (Bikes & Cars)",
     icon: "Car",
     tagline: "Doorstep Mechanic & Breakdown Rescue",
-    color: "#ff6b00",
-    bgGradient: "linear-gradient(135deg, rgba(255, 107, 0, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "bikes",
@@ -135,16 +139,50 @@ export const serviceCategories = [
             ]
           }
         ]
+      },
+      {
+        id: "garage",
+        name: "Mega Garage Pickup",
+        description: "Free pickup to our Chokkana Halli workshop for jobs that need lifts, booths or bench diagnostics.",
+        services: [
+          {
+            id: "garage-inspection-pickup",
+            name: "Garage Inspection & Free Pickup",
+            price: 399,
+            originalPrice: 599,
+            duration: "45 mins inspection",
+            popular: false,
+            features: [
+              "On-site inspection with photo job-card",
+              "Written estimate before any work starts",
+              "Free pickup & return drop within live zones",
+              "Inspection fee adjusted in final bill"
+            ]
+          },
+          {
+            id: "garage-major-repair",
+            name: "Major Repair at Mega Garage (Pickup & Drop)",
+            price: 599,
+            originalPrice: 899,
+            duration: "Estimate after inspection",
+            popular: false,
+            features: [
+              "Engine, transmission & body work in bays",
+              "Photo and video updates during repair",
+              "40-point quality check before return",
+              "Doorstep return delivery"
+            ]
+          }
+        ]
       }
     ]
   },
   {
     id: "appliances",
+    shortName: "Appliances & electronics",
     name: "Electrical & Home Electronics",
     icon: "Tv",
     tagline: "AC, Fridge, Washing Machine & Smart Tech",
-    color: "#0066cc",
-    bgGradient: "linear-gradient(135deg, rgba(0, 102, 204, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "cooling-appliances",
@@ -229,16 +267,36 @@ export const serviceCategories = [
             ]
           }
         ]
+      },
+      {
+        id: "gadgets",
+        name: "Mobiles, Laptops & Gadgets",
+        description: "Screen, battery, charging port and board-level repairs for phones and laptops.",
+        services: [
+          {
+            id: "gadget-diagnostics",
+            name: "Mobile / Laptop Diagnostics & Repair Visit",
+            price: 349,
+            originalPrice: 499,
+            duration: "40 mins",
+            popular: false,
+            features: [
+              "Screen, battery & charging port check",
+              "Software reinstall & data backup assist",
+              "Board-level fault diagnosis",
+              "Parts quoted before replacement"
+            ]
+          }
+        ]
       }
     ]
   },
   {
     id: "home-wiring",
+    shortName: "Electrical",
     name: "House Wiring & Electrical Work",
     icon: "Zap",
     tagline: "Certified Electricians, Short Circuit & Complete Wiring",
-    color: "#ffaa00",
-    bgGradient: "linear-gradient(135deg, rgba(255, 170, 0, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "wiring-repairs",
@@ -294,11 +352,10 @@ export const serviceCategories = [
   },
   {
     id: "plumbing",
+    shortName: "Plumbing",
     name: "Plumbing & Water Solutions",
     icon: "Droplets",
     tagline: "Leak Repairs, Pipe Blockages & Bathroom Fittings",
-    color: "#00b4d8",
-    bgGradient: "linear-gradient(135deg, rgba(0, 180, 216, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "plumber-works",
@@ -353,11 +410,10 @@ export const serviceCategories = [
   },
   {
     id: "painting",
+    shortName: "Painting & carpentry",
     name: "Home Painting & Waterproofing",
     icon: "PaintBucket",
     tagline: "Interior, Exterior, Dampness Fix & Wood Polish",
-    color: "#ff3366",
-    bgGradient: "linear-gradient(135deg, rgba(255, 51, 102, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "painting-works",
@@ -395,16 +451,36 @@ export const serviceCategories = [
             ]
           }
         ]
+      },
+      {
+        id: "carpentry",
+        name: "Carpentry & Woodwork",
+        description: "Furniture repair, hinges, channels, locks and wood polish.",
+        services: [
+          {
+            id: "carpentry-repair",
+            name: "Carpentry & Furniture Repair Visit",
+            price: 599,
+            originalPrice: 799,
+            duration: "60 mins",
+            popular: false,
+            features: [
+              "Door, wardrobe & drawer channel repair",
+              "Hinge, handle & lock replacement",
+              "Bed & sofa frame fixing",
+              "Wood polish touch-up quote"
+            ]
+          }
+        ]
       }
     ]
   },
   {
     id: "masonry",
+    shortName: "Masonry & tiling",
     name: "Masonry, Civil Work & Tile Fitting",
     icon: "Hammer",
     tagline: "Tile Laying, Plastering, Granite & Renovation",
-    color: "#8a5cf6",
-    bgGradient: "linear-gradient(135deg, rgba(138, 92, 246, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "mason-works",
@@ -447,11 +523,10 @@ export const serviceCategories = [
   },
   {
     id: "gardening",
+    shortName: "Gardening",
     name: "Gardening & Landscape Care",
     icon: "Sprout",
     tagline: "Lawn Mowing, Balcony Garden Setup & Pruning",
-    color: "#10b981",
-    bgGradient: "linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "garden-care",
@@ -492,11 +567,10 @@ export const serviceCategories = [
   },
   {
     id: "cleaning",
+    shortName: "Deep cleaning",
     name: "Deep Cleaning & Sanitization",
-    icon: "Sparkles",
+    icon: "SprayCan",
     tagline: "Home Deep Clean, Kitchen Degreasing & Sofa Wash",
-    color: "#06b6d4",
-    bgGradient: "linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(13, 37, 67, 0.8) 100%)",
     subcategories: [
       {
         id: "cleaning-solutions",
@@ -535,4 +609,51 @@ export const serviceCategories = [
       }
     ]
   }
+];
+
+/** Flat list of every service with its category/subcategory attached. */
+export const ALL_SERVICES = serviceCategories.flatMap((cat) =>
+  cat.subcategories.flatMap((sub) =>
+    sub.services.map((svc) => ({ ...svc, categoryId: cat.id, categoryName: cat.name, subcategoryId: sub.id, subcategoryName: sub.name }))
+  )
+);
+
+export function getService(id) {
+  return ALL_SERVICES.find((s) => s.id === id) || null;
+}
+
+export function getCategory(id) {
+  return serviceCategories.find((c) => c.id === id) || null;
+}
+
+/** Lowest visit price in a category (unit-priced jobs excluded). */
+export function fromPrice(categoryId) {
+  const prices = ALL_SERVICES.filter((s) => s.categoryId === categoryId && !s.priceUnit).map((s) => s.price);
+  return prices.length ? Math.min(...prices) : null;
+}
+
+export const LOWEST_VISIT_PRICE = Math.min(...ALL_SERVICES.filter((s) => !s.priceUnit).map((s) => s.price));
+
+/** Common problems → the rate-card service that fixes them (quick help + hero chips). */
+export const COMMON_ISSUES = [
+  { id: 'bike-wont-start', label: 'Bike won’t start', labelKn: 'ಬೈಕ್ ಸ್ಟಾರ್ಟ್ ಆಗುತ್ತಿಲ್ಲ', serviceId: 'bike-engine-tune' },
+  { id: 'flat-tyre', label: 'Flat tyre / puncture', labelKn: 'ಟೈರ್ ಪಂಕ್ಚರ್', serviceId: 'bike-puncture-tyre' },
+  { id: 'car-breakdown', label: 'Car broke down', labelKn: 'ಕಾರು ಕೆಟ್ಟಿದೆ', serviceId: 'car-breakdown-sos' },
+  { id: 'ac-not-cooling', label: 'AC not cooling', labelKn: 'ಎಸಿ ತಂಪಾಗುತ್ತಿಲ್ಲ', serviceId: 'ac-jet-service' },
+  { id: 'fridge', label: 'Fridge not cooling', labelKn: 'ಫ್ರಿಜ್ ತಂಪಾಗುತ್ತಿಲ್ಲ', serviceId: 'fridge-repair' },
+  { id: 'mcb', label: 'Power keeps tripping', labelKn: 'ವಿದ್ಯುತ್ ಟ್ರಿಪ್ ಆಗುತ್ತಿದೆ', serviceId: 'mcb-tripping-fix' },
+  { id: 'tap-leak', label: 'Tap or shower leaking', labelKn: 'ನಲ್ಲಿ ಸೋರುತ್ತಿದೆ', serviceId: 'leakage-tap-repair' },
+  { id: 'drain', label: 'Drain blocked', labelKn: 'ಚರಂಡಿ ಕಟ್ಟಿಕೊಂಡಿದೆ', serviceId: 'drain-blockage' },
+  { id: 'washer', label: 'Washing machine noisy', labelKn: 'ವಾಷಿಂಗ್ ಮೆಷಿನ್ ಸಮಸ್ಯೆ', serviceId: 'washing-machine-fix' },
+  { id: 'tv', label: 'TV has no picture', labelKn: 'ಟಿವಿ ಚಿತ್ರ ಬರುತ್ತಿಲ್ಲ', serviceId: 'smart-tv-service' },
+];
+
+/** Hero rotating words, each linked to a service so the chip can book it. */
+export const HERO_WORDS = [
+  { word: 'bike', wordKn: 'ಬೈಕ್', serviceId: 'bike-general-service' },
+  { word: 'fridge', wordKn: 'ಫ್ರಿಜ್', serviceId: 'fridge-repair' },
+  { word: 'wiring', wordKn: 'ವೈರಿಂಗ್', serviceId: 'mcb-tripping-fix' },
+  { word: 'AC', wordKn: 'ಎಸಿ', serviceId: 'ac-jet-service' },
+  { word: 'car', wordKn: 'ಕಾರು', serviceId: 'car-periodic-service' },
+  { word: 'taps', wordKn: 'ನಲ್ಲಿ', serviceId: 'leakage-tap-repair' },
 ];

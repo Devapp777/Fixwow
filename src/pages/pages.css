@@ -1,0 +1,130 @@
+/* Shared styles for content pages (about, contact, legal, 404, city, track). */
+.nf {
+  display: grid;
+  gap: var(--s-6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .nf {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+.nf__code {
+  font-size: clamp(6rem, 3rem + 14vw, 14rem);
+  line-height: 0.85;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.nf__links {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-4) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.split {
+  display: grid;
+  gap: var(--s-7);
+}
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: 5fr 7fr;
+    gap: var(--s-8);
+  }
+  .split--rev {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+.kv {
+  margin: 0;
+  display: grid;
+  border-top: 1px solid var(--rule-strong);
+}
+.kv > div {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: var(--s-4);
+  padding: var(--s-4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.kv dt {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.kv dd {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.mapframe {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--bg-alt);
+}
+[data-theme='dark'] .mapframe {
+  filter: invert(0.9) hue-rotate(180deg) saturate(0.6);
+}
+.legal-meta {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  margin-top: var(--s-3);
+}
+.legal-layout {
+  display: grid;
+  gap: var(--s-7);
+  padding-block: var(--s-7) var(--section-y);
+}
+@media (min-width: 1000px) {
+  .legal-layout {
+    grid-template-columns: 240px 1fr;
+  }
+  .legal-toc {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    align-self: start;
+  }
+}
+.legal-toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  border-left: 1px solid var(--rule);
+}
+.legal-toc a {
+  display: block;
+  padding-left: 14px;
+  color: var(--muted);
+}
+.legal-toc a:hover {
+  color: var(--ink);
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  border-top: 1px solid var(--rule-strong);
+  margin-top: var(--s-6);
+}
+.numbers > div {
+  padding: var(--s-5) var(--s-4) var(--s-5) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.numbers .num {
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1;
+}
+.numbers p {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  margin-top: 6px;
+}

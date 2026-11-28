@@ -1,0 +1,132 @@
+/* FixWow design tokens — the only place raw colours, sizes and timings live. */
+:root {
+  /* Brand */
+  --navy-950: #071526;
+  --navy-900: #0e2a47;
+  --navy-800: #163a5f;
+  --navy-700: #24507c;
+  --orange-500: #ff6b00;
+  --orange-400: #ff8a3d;
+  --orange-700: #b54a00; /* orange text on light backgrounds (AA 4.8:1 on paper) */
+  --paper: #f6f3ee;
+  --paper-2: #ede8df;
+  --white: #ffffff;
+  --grey-600: #5f6670;
+  --green-700: #1f7a4d;
+  --red-700: #b42318;
+
+  /* Semantic – light theme (default) */
+  --bg: var(--paper);
+  --bg-alt: var(--paper-2);
+  --surface: var(--white);
+  --surface-2: #faf8f5;
+  --ink: #0f1d2d;
+  --ink-soft: #2b3a4b;
+  --muted: var(--grey-600);
+  --rule: rgba(14, 42, 71, 0.14);
+  --rule-strong: rgba(14, 42, 71, 0.32);
+  --accent: var(--orange-500);
+  --accent-ink: var(--navy-900); /* text on accent fills (5.1:1) */
+  --accent-text: var(--orange-700);
+  --accent-wash: rgba(255, 107, 0, 0.1);
+  --inverse-bg: var(--navy-900);
+  --inverse-ink: #f6f3ee;
+  --inverse-muted: #b9c4d0;
+  --success: var(--green-700);
+  --success-wash: rgba(31, 122, 77, 0.1);
+  --danger: var(--red-700);
+  --danger-wash: rgba(180, 35, 24, 0.08);
+  --overlay: rgba(7, 21, 38, 0.55);
+  --skeleton: #e6e0d6;
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque', 'Noto Sans Kannada', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', 'Noto Sans Kannada', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-xl: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  --fs-2xl: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  --fs-3xl: clamp(2.6rem, 1.6rem + 4.4vw, 5.5rem);
+  --fs-num: clamp(2.4rem, 1.8rem + 2.6vw, 4rem);
+
+  --lh-tight: 1.02;
+  --lh-snug: 1.2;
+  --lh-body: 1.6;
+
+  /* Space (4px base) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+  --section-y: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+  --gutter: clamp(1rem, 0.5rem + 2vw, 2rem);
+  --container: 1240px;
+
+  /* Shape */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  /* Elevation – used sparingly (modals, drawers, popovers) */
+  --shadow-sm: 0 1px 2px rgba(7, 21, 38, 0.06);
+  --shadow-md: 0 8px 24px -12px rgba(7, 21, 38, 0.22);
+  --shadow-lg: 0 24px 60px -20px rgba(7, 21, 38, 0.35);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 200ms;
+  --t-base: 320ms;
+  --t-slow: 560ms;
+
+  /* Layers */
+  --z-header: 40;
+  --z-mobilebar: 45;
+  --z-fab: 50;
+  --z-overlay: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+
+  --header-h: 68px;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #0a1624;
+  --bg-alt: #0e1d2f;
+  --surface: #112236;
+  --surface-2: #0d1c2d;
+  --ink: #eef1f4;
+  --ink-soft: #d0d8e1;
+  --muted: #9aa7b4;
+  --rule: rgba(238, 241, 244, 0.12);
+  --rule-strong: rgba(238, 241, 244, 0.28);
+  --accent: var(--orange-500);
+  --accent-ink: var(--navy-950);
+  --accent-text: var(--orange-400);
+  --accent-wash: rgba(255, 138, 61, 0.12);
+  --inverse-bg: #15314f;
+  --inverse-ink: #f6f3ee;
+  --inverse-muted: #b9c4d0;
+  --success: #4cc38a;
+  --success-wash: rgba(76, 195, 138, 0.12);
+  --danger: #ff8a80;
+  --danger-wash: rgba(255, 138, 128, 0.1);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --skeleton: #1a2d44;
+  --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}

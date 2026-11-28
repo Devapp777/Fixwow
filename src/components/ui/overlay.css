@@ -1,0 +1,116 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  grid-template-columns: minmax(0, 1fr);
+  z-index: var(--z-modal);
+  background: var(--overlay);
+  display: grid;
+  place-items: end center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 640px) {
+  .overlay {
+    place-items: center;
+    padding: var(--s-5);
+  }
+}
+.modal {
+  width: 100%;
+  min-width: 0;
+  justify-self: center;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  outline: none;
+}
+@media (min-width: 640px) {
+  .modal {
+    border-radius: var(--r-lg);
+    max-height: min(880px, 92dvh);
+  }
+  .modal--sm {
+    max-width: 440px;
+  }
+  .modal--md {
+    max-width: 580px;
+  }
+  .modal--lg {
+    max-width: 760px;
+  }
+}
+.modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-5) var(--s-4);
+  border-bottom: 1px solid var(--rule);
+}
+.modal__title {
+  font-size: var(--fs-lg);
+  margin-top: 4px;
+}
+.modal__body {
+  min-width: 0;
+  padding: var(--s-5);
+  overflow-y: auto;
+  flex: 1;
+}
+.modal__foot {
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  gap: var(--s-3);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+
+.overlay--drawer {
+  place-items: stretch;
+  padding: 0;
+}
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: min(100vw, var(--drawer-w));
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  outline: none;
+}
+.drawer--right {
+  right: 0;
+}
+.drawer--left {
+  left: 0;
+}
+.drawer__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--rule);
+  min-height: var(--header-h);
+}
+.drawer__title {
+  font-size: var(--fs-lg);
+}
+.drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-5);
+}
+.drawer__foot {
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--rule);
+}
