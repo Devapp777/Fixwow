@@ -19,6 +19,7 @@ const Contact = lazy(() => import('./pages/Contact'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Ops = lazy(() => import('./pages/Ops'));
+const Account = lazy(() => import('./pages/Account'));
 const CityLanding = lazy(() => import('./pages/CityLanding'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -53,6 +54,7 @@ const router = createBrowserRouter(
         { path: 'privacy', element: <Privacy /> },
         { path: 'terms', element: <Terms /> },
         { path: 'ops', element: <Ops /> },
+        { path: 'account', element: <Account /> },
         { path: '*', element: <NotFound /> },
       ],
     },

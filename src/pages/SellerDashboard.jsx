@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Check, LogOut, Upload, Trash2, ExternalLink, CircleAlert, KeyRound } from 'lucide-react';
+import { Check, LogOut, Upload, Trash2, ExternalLink, CircleAlert } from 'lucide-react';
 import Tabs from '../components/ui/Tabs';
 import Avatar from '../components/ui/Avatar';
 import SellerBadge from '../components/ui/SellerBadge';
@@ -10,39 +10,25 @@ import usePageMeta from '../components/ui/usePageMeta';
 import useData from '../lib/useData';
 import { getSeller, getSellerByPhone, createSeller, updateSeller, listListings, createListing, removeListing } from '../lib/api';
 import { calculateSellerBadge } from '../data/marketplaceData';
-import { normalizeIndianPhone, formatIndianPhone, phoneError } from '../lib/validation';
+import { formatIndianPhone } from '../lib/validation';
+import PhoneOtpForm from '../components/auth/PhoneOtpForm';
+import { signOut } from '../lib/auth';
 import { inr } from '../lib/format';
 import './pages.css';
 import './seller.css';
 
-/** DEMO-ONLY: no SMS is sent. Any number + this OTP signs in. Replace with real OTP (e.g. Supabase phone auth / MSG91). */
-const DEMO_OTP = '123456';
 const SESSION = 'fixwow:seller-session';
 
+/**
+ * Seller sign-in: phone OTP. Demo mode: no SMS, code 123456 (see lib/auth).
+ * Connected: Supabase phone OTP; the seller row is tied to the auth user (RLS).
+ */
 function Login({ onDone }) {
-  const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('');
-  const [sent, setSent] = useState(false);
-  const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const send = (e) => {
-    e.preventDefault();
-    const pe = phoneError(phone);
-    if (pe) return setErr(pe);
-    setErr('');
-    setSent(true);
-  };
-  const verify = async (e) => {
-    e.preventDefault();
-    if (otp !== DEMO_OTP) return setErr('That code is not right. (Demo code: 123456)');
-    setBusy(true);
-    const p = normalizeIndianPhone(phone);
-    const seller = (await getSellerByPhone(p)) || (await createSeller({ phone: p }));
+  const signedIn = async (_session, phone) => {
+    const seller = (await getSellerByPhone(phone)) || (await createSeller({ phone }));
     sessionStorage.setItem(SESSION, seller.id);
     onDone(seller.id);
   };
-
   return (
     <div className="container sl-login">
       <div className="sl-login__copy">
@@ -50,24 +36,7 @@ function Login({ onDone }) {
         <h1 className="display">Sell on FixWow.</h1>
         <p className="lede">List cars, bikes, gadgets and appliances to buyers across Karnataka. Complete your profile to earn Verified and Trusted badges.</p>
       </div>
-      <form className="sl-login__card" onSubmit={sent ? verify : send} noValidate>
-        <h2>{sent ? 'Enter the 6-digit code' : 'Sign in with your mobile'}</h2>
-        {!sent ? (
-          <div className="field">
-            <label className="field__label" htmlFor="sl-phone">Mobile number</label>
-            <div className="input-group"><span className="input-group__prefix">+91</span><input id="sl-phone" className="input" type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(e) => setPhone(e.target.value)} autoFocus /></div>
-          </div>
-        ) : (
-          <div className="field">
-            <label className="field__label" htmlFor="sl-otp">Code sent to {formatIndianPhone(normalizeIndianPhone(phone))}</label>
-            <input id="sl-otp" className="input sl-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} autoFocus />
-            <button type="button" className="link-u link-u--static field__hint" onClick={() => { setSent(false); setOtp(''); setErr(''); }}>Change number</button>
-          </div>
-        )}
-        {err && <p className="field__error" role="alert">{err}</p>}
-        <button className="btn btn--dark btn--block" type="submit" disabled={busy}>{sent ? 'Verify & continue' : 'Send code'}</button>
-        <p className="notice notice--warn"><KeyRound size={15} /> <span>Demo login: no SMS is sent — use code <strong className="mono">{DEMO_OTP}</strong>. Try <span className="mono">98451 22345</span> to open a sample seller, or any number to start a new profile.</span></p>
-      </form>
+      <PhoneOtpForm className="sl-login__card" onSignedIn={signedIn} demoHint={<>Try <span className="mono">98451 22345</span> to open a sample seller, or any number to start a new profile.</>} />
     </div>
   );
 }
@@ -92,7 +61,7 @@ export default function SellerDashboard() {
   if (!sellerId) return <Login onDone={setSellerId} />;
   if (!seller) return <div className="container" style={{ padding: '6rem 0' }}><span className="skeleton" style={{ display: 'block', height: 48, width: '50%' }} /></div>;
 
-  const logout = () => { sessionStorage.removeItem(SESSION); setSellerId(null); };
+  const logout = () => { sessionStorage.removeItem(SESSION); signOut(); setSellerId(null); };
 
   return (
     <div className="container sl">

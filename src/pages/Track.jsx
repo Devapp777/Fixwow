@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Check, Phone, MessageCircle, UserRound, Search, CircleAlert, MapPin, CalendarClock, Wrench } from 'lucide-react';
@@ -7,7 +7,8 @@ import { Skeleton } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 import Modal from '../components/ui/Modal';
 import useData from '../lib/useData';
-import { getBooking, cancelBooking, BOOKING_FLOW, BOOKING_STATUSES, statusLabel } from '../lib/api';
+import { getBooking, cancelBooking, watchBooking, BOOKING_FLOW, BOOKING_STATUSES, statusLabel, isConnected, paymentsEnabled } from '../lib/api';
+import { payForBooking } from '../lib/razorpay';
 import { formatDateTime, formatDate, priceLabel } from '../lib/format';
 import { formatIndianPhone } from '../lib/validation';
 import { waLink } from '../lib/whatsapp';
@@ -28,12 +29,30 @@ function TrackSearch({ initial = '' }) {
   );
 }
 
+function VerifyLast4({ onSubmit }) {
+  const [v, setV] = useState('');
+  return (
+    <form className="trk-search" onSubmit={(e) => { e.preventDefault(); if (/^\d{4}$/.test(v)) onSubmit(v); }}>
+      <label className="sr-only" htmlFor="trk-last4">Last 4 digits of your mobile number</label>
+      <input id="trk-last4" className="input mono" placeholder="Last 4 digits" inputMode="numeric" maxLength={4} value={v} onChange={(e) => setV(e.target.value.replace(/\D/g, ''))} autoFocus />
+      <button className="btn btn--dark" type="submit" disabled={v.length !== 4}>Show booking</button>
+    </form>
+  );
+}
+
 export default function Track() {
   const { bookingId } = useParams();
   usePageMeta(bookingId ? `Booking ${bookingId}` : 'Track your booking', 'Live status of your FixWow booking: confirmation, technician assignment, arrival and completion.');
-  const { data: b, loading } = useData(() => (bookingId ? getBooking(bookingId) : Promise.resolve(null)), [bookingId], ['bookings']);
+  // Connected mode: anonymous visitors prove ownership with the last 4 digits of
+  // the booking phone (remembered automatically on the device that booked).
+  const [last4, setLast4] = useState('');
+  const { data: b, loading } = useData(() => (bookingId ? getBooking(bookingId, last4 ? { phoneLast4: last4 } : undefined) : Promise.resolve(null)), [bookingId, last4], ['bookings', 'auth']);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelErr, setCancelErr] = useState('');
+  const [payState, setPayState] = useState({ busy: false, msg: '', err: '' });
+
+  // Live updates: realtime broadcast when connected; storage events in demo mode.
+  useEffect(() => (bookingId ? watchBooking(bookingId) : undefined), [bookingId]);
 
   if (!bookingId) {
     return (
@@ -58,6 +77,17 @@ export default function Track() {
     );
   }
 
+  if (!b && isConnected) {
+    return (
+      <div className="container trk">
+        <EmptyState icon={<Search size={32} />} title={last4 ? `No booking ${bookingId} for that number` : `Verify booking ${bookingId}`} action={<VerifyLast4 onSubmit={setLast4} />}>
+          {last4 ? 'Check the booking ID and the last 4 digits of the mobile number you booked with — or WhatsApp us and we’ll look it up.' : 'For your privacy, enter the last 4 digits of the mobile number used for this booking. Signed in? '}
+          {!last4 && <Link className="link-u link-u--static" to="/account">See all your bookings</Link>}
+        </EmptyState>
+      </div>
+    );
+  }
+
   if (!b) {
     return (
       <div className="container trk">
@@ -76,10 +106,22 @@ export default function Track() {
 
   const doCancel = async () => {
     try {
-      await cancelBooking(b.id, { by: 'customer', reason: 'Cancelled from tracking page' });
+      await cancelBooking(b.id, { by: 'customer', reason: 'Cancelled from tracking page', phoneLast4: last4 || undefined });
       setConfirmCancel(false);
     } catch (e) {
       setCancelErr(e.message);
+    }
+  };
+
+  const paid = b.payment?.status === 'paid';
+  const canPay = paymentsEnabled && !paid && !cancelled && b.status !== 'completed' && !b.service.priceUnit;
+  const pay = async () => {
+    setPayState({ busy: true, msg: '', err: '' });
+    try {
+      const r = await payForBooking(b.id);
+      setPayState({ busy: false, msg: r.paid ? 'Payment received — it will show as paid here in a moment.' : '', err: '' });
+    } catch (e) {
+      setPayState({ busy: false, msg: '', err: e.message });
     }
   };
 
@@ -95,7 +137,7 @@ export default function Track() {
         <dl className="trk__facts">
           <div><dt><CalendarClock size={14} /> Slot</dt><dd>{slotDate}, {b.slot.window}</dd></div>
           <div><dt><MapPin size={14} /> Address</dt><dd>{b.address.zoneName || b.address.cityName}, {b.address.pincode}</dd></div>
-          <div><dt><Wrench size={14} /> Price</dt><dd>{priceLabel({ price: b.service.price, priceUnit: b.service.priceUnit })} · pay after</dd></div>
+          <div><dt><Wrench size={14} /> Price</dt><dd>{priceLabel({ price: b.service.price, priceUnit: b.service.priceUnit })} · {paid ? 'paid online' : b.payment?.status === 'pending' ? 'payment pending' : 'pay after service'}</dd></div>
         </dl>
       </div>
 
@@ -149,6 +191,16 @@ export default function Track() {
               <p className="muted">{cancelled ? 'No technician — this booking was cancelled.' : 'Technician will be assigned. You’ll see their name and number here, usually within an hour of confirmation.'}</p>
             )}
           </div>
+
+          {(canPay || payState.msg || payState.err) && (
+            <div className="trk__card">
+              <h2 className="trk__h">Pay online (optional)</h2>
+              <p className="muted">UPI, cards or netbanking via Razorpay. Or simply pay after the service.</p>
+              {canPay && <button className="btn btn--primary btn--block" onClick={pay} disabled={payState.busy} style={{ marginTop: 12 }}>{payState.busy ? 'Opening…' : `Pay ${priceLabel({ price: b.service.price })} now`}</button>}
+              {payState.msg && <p className="notice notice--success" role="status" style={{ marginTop: 12 }}><Check size={15} /> {payState.msg}</p>}
+              {payState.err && <p className="notice notice--error" role="alert" style={{ marginTop: 12 }}><CircleAlert size={15} /> {payState.err}</p>}
+            </div>
+          )}
 
           <div className="trk__card">
             <h2 className="trk__h">Need to change something?</h2>

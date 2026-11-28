@@ -7,8 +7,12 @@ import usePageMeta from '../components/ui/usePageMeta';
 import useData from '../lib/useData';
 import {
   listBookings, updateBookingStatus, assignTechnician, seedDemoBookings, BOOKING_STATUSES, statusLabel,
-  listOrders, updateOrderStatus, ORDER_STATUSES, listWaitlist, listLeads, updateLeadStatus, LEAD_TYPES,
+  listOrders, updateOrderStatus, ORDER_STATUSES, listWaitlist, listLeads, updateLeadStatus, LEAD_TYPES, LEAD_STATUSES,
+  isConnected, watchOps,
 } from '../lib/api';
+import { useSession, signOut } from '../lib/auth';
+import PhoneOtpForm from '../components/auth/PhoneOtpForm';
+import '../components/auth/auth.css';
 import { ALL_CITIES, getCity } from '../data/cities';
 import { formatDateTime, formatDate, inr, istDateKey } from '../lib/format';
 import { formatIndianPhone, normalizeIndianPhone } from '../lib/validation';
@@ -17,7 +21,40 @@ import { waLink } from '../lib/whatsapp';
 import './ops.css';
 
 /**
- * DEMO-ONLY ACCESS GATE. This PIN is compiled into the client bundle and is NOT
+ * Connected mode: phone OTP via Supabase Auth, and the account must have role
+ * 'ops' (profiles.role or app_metadata.role). The database enforces this with
+ * RLS; this gate only decides what to render.
+ */
+function OpsAuthGate({ children }) {
+  const { session, loading } = useSession();
+  if (loading) return <div className="container ops-gate"><p className="muted">Checking your session…</p></div>;
+  if (!session)
+    return (
+      <div className="container ops-gate">
+        <div className="ops-gate__card">
+          <Lock size={28} aria-hidden="true" />
+          <h1>FixWow Ops</h1>
+          <p className="muted">Sign in with your team mobile number.</p>
+          <PhoneOtpForm title="Team sign-in" />
+        </div>
+      </div>
+    );
+  if (session.role !== 'ops')
+    return (
+      <div className="container ops-gate">
+        <div className="ops-gate__card">
+          <Lock size={28} aria-hidden="true" />
+          <h1>No ops access</h1>
+          <p className="muted"><span className="mono">{formatIndianPhone(session.phone)}</span> is signed in but does not have the ops role. Ask an admin to set <span className="mono">profiles.role = 'ops'</span> for this number (see docs/BACKEND_SETUP.md).</p>
+          <button className="btn btn--ghost btn--block" onClick={() => signOut()}><LogOut size={14} /> Sign out</button>
+        </div>
+      </div>
+    );
+  return children;
+}
+
+/**
+ * DEMO-ONLY ACCESS GATE (used only when no backend is configured). This PIN is compiled into the client bundle and is NOT
  * security. Replace with real auth (e.g. Supabase Auth + row-level security)
  * before any real customer data is handled. Override with VITE_OPS_PIN.
  */
@@ -65,7 +102,7 @@ const STATUS_NEXT = {
 
 export default function Ops() {
   usePageMeta('Ops dashboard', 'FixWow operations dashboard (demo).');
-  const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(SESSION_KEY) === '1');
+  const [unlocked, setUnlocked] = useState(() => isConnected || sessionStorage.getItem(SESSION_KEY) === '1');
   const [tab, setTab] = useState('bookings');
 
   useEffect(() => {
@@ -78,14 +115,18 @@ export default function Ops() {
 
   if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
 
-  return (
+  const body = (
     <div className="ops">
+      {!isConnected && <div className="demo-ribbon" role="note"><Database size={13} aria-hidden="true" /> Demo mode — no backend connected. Data lives in this browser only.</div>}
+      {isConnected && <OpsLive />}
       <div className="ops__bar">
         <div className="container-wide ops__bar-inner">
           <h1 className="ops__title">Ops</h1>
           <Tabs label="Ops sections" value={tab} onChange={setTab} size="sm" items={[{ id: 'bookings', label: 'Bookings' }, { id: 'orders', label: 'Orders' }, { id: 'waitlist', label: 'Waitlist' }, { id: 'leads', label: 'Leads' }]} />
-          <span className="tag tag--demo ops__demo">Demo · data in this browser only</span>
-          <button className="btn btn--ghost btn--sm" onClick={() => { sessionStorage.removeItem(SESSION_KEY); setUnlocked(false); }}><LogOut size={14} /> Lock</button>
+          {isConnected ? <span className="tag ops__demo">Live · Supabase</span> : <span className="tag tag--demo ops__demo">Demo · data in this browser only</span>}
+          {isConnected
+            ? <button className="btn btn--ghost btn--sm" onClick={() => signOut()}><LogOut size={14} /> Sign out</button>
+            : <button className="btn btn--ghost btn--sm" onClick={() => { sessionStorage.removeItem(SESSION_KEY); setUnlocked(false); }}><LogOut size={14} /> Lock</button>}
         </div>
       </div>
       <div className="container-wide ops__body">
@@ -96,6 +137,13 @@ export default function Ops() {
       </div>
     </div>
   );
+  return isConnected ? <OpsAuthGate>{body}</OpsAuthGate> : body;
+}
+
+/** Realtime: refresh the dashboard when bookings/orders/leads change (connected mode). */
+function OpsLive() {
+  useEffect(() => watchOps(), []);
+  return null;
 }
 
 /* ---------------------------------------------------------------- */
@@ -161,6 +209,8 @@ function BookingsTab() {
       { label: 'Technician', get: (b) => b.technician?.name || '' },
       { label: 'Technician phone', get: (b) => b.technician?.phone || '' },
       { label: 'Notes', get: (b) => b.notes },
+      { label: 'Payment', get: (b) => (b.payment ? `${b.payment.method} / ${b.payment.status}` : 'pay_after_service / unpaid') },
+      { label: 'Consent at', get: (b) => b.consent?.at || '' },
     ]);
     downloadCSV(`fixwow-bookings-${istDateKey()}.csv`, csv);
   };
@@ -200,7 +250,7 @@ function BookingsTab() {
         {filtered && <button className="btn btn--ghost btn--sm" onClick={clear}><X size={14} /> Clear</button>}
         <div className="ops-tools__right">
           <button className="btn btn--ghost btn--sm" onClick={() => reload()} aria-label="Refresh"><RefreshCw size={14} /></button>
-          <button className="btn btn--ghost btn--sm" onClick={async () => { await seedDemoBookings(); }}><Database size={14} /> Add demo bookings</button>
+          {!isConnected && <button className="btn btn--ghost btn--sm" onClick={async () => { await seedDemoBookings(); }}><Database size={14} /> Add demo bookings</button>}
           <button className="btn btn--dark btn--sm" onClick={exportCsv} disabled={!rows.length}><Download size={14} /> Export CSV ({rows.length})</button>
         </div>
       </div>
@@ -279,6 +329,8 @@ function BookingDetail({ b }) {
       <dl className="ops-dl">
         <div><dt>Customer</dt><dd>{b.customer.name}<br /><a href={`tel:${b.customer.phone}`} className="link-u link-u--static"><Phone size={12} /> {formatIndianPhone(b.customer.phone)}</a> · <a href={customerWa} target="_blank" rel="noreferrer" className="link-u link-u--static"><MessageCircle size={12} /> WhatsApp</a></dd></div>
         <div><dt>Address</dt><dd>{b.address.line}{b.address.landmark ? `, ${b.address.landmark}` : ''}<br />{b.address.zoneName ? `${b.address.zoneName}, ` : ''}{b.address.cityName} {b.address.pincode}{b.address.needsCoverageCheck && <><br /><span className="ops-flag">Pincode not mapped to a zone — confirm coverage</span></>}</dd></div>
+        <div><dt>Payment</dt><dd>{b.payment?.method === 'online' ? 'Online (Razorpay)' : 'Pay after service'} · {b.payment?.status || 'unpaid'}{b.payment?.amountPaid ? ` · ${inr(b.payment.amountPaid)}` : ''}</dd></div>
+        <div><dt>Consent</dt><dd>{b.consent?.at ? `Given ${formatDateTime(b.consent.at)}` : '—'}</dd></div>
         <div><dt>Slot</dt><dd>{formatDate(`${b.slot.date}T12:00:00+05:30`, { weekday: 'short' })}, {b.slot.window}</dd></div>
         <div><dt>Price</dt><dd>{inr(b.service.price)}{b.service.priceUnit ? ` ${b.service.priceUnit} (quote on site)` : ' · pay after service'}</dd></div>
         {b.notes && <div><dt>Notes</dt><dd>{b.notes}</dd></div>}
@@ -422,7 +474,7 @@ function LeadsTab() {
                 <td className="ops-svc ops-sub">{detail(l)}</td>
                 <td>
                   <select className="ops-status" value={l.status} onChange={(e) => updateLeadStatus(l.id, e.target.value)} aria-label={`Status for ${l.id}`}>
-                    {['new', 'contacted', 'converted', 'closed'].map((s) => <option key={s}>{s}</option>)}
+                    {LEAD_STATUSES.map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </td>
               </tr>

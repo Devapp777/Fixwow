@@ -52,6 +52,7 @@ export default function Footer() {
               <li><Link className="link-u" to="/partner">Partner with us</Link></li>
               <li><Link className="link-u" to="/contact">Contact</Link></li>
               <li><Link className="link-u" to="/track">Track a booking</Link></li>
+              <li><Link className="link-u" to="/account">My bookings</Link></li>
             </ul>
           </nav>
 

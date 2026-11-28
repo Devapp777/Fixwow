@@ -1,0 +1,36 @@
+.otp-card {
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  background: var(--surface);
+  max-width: 440px;
+  width: 100%;
+}
+.otp-card h2 { font-size: 1.35rem; margin: 0; }
+.otp-card__code { letter-spacing: 0.5em; font-size: 1.4rem; text-align: center; font-variant-numeric: tabular-nums; }
+.demo-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #fff4d6;
+  color: #6b4b00;
+  border-bottom: 1px solid #f0d58c;
+}
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem; line-height: 1.45; margin-top: 14px; cursor: pointer; }
+.consent input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.paychoice { display: grid; gap: 8px; margin-top: 14px; }
+.paychoice label { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; cursor: pointer; font-size: 0.9rem; }
+.paychoice input { accent-color: var(--accent); }
+.paychoice small { display: block; color: var(--muted); }
+.acct-list { display: grid; gap: 12px; padding: 0; margin: 0; }
+.acct-item { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 18px 20px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); flex-wrap: wrap; }
+.acct-item p { margin: 0; }
+.acct-item__id { font-size: 0.8rem; color: var(--muted); }
+.acct-item__svc { margin: 2px 0 4px; }
+.acct-item__right { display: flex; gap: 10px; align-items: center; }
