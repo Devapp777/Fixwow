@@ -1,0 +1,18 @@
+# Minimal Supabase CLI config. `supabase link --project-ref <ref>` then
+# `supabase db push` applies ./migrations; `supabase functions deploy` ships ./functions.
+project_id = "fixwow"
+
+[auth]
+site_url = "https://devapp777.github.io/Fixwow/"
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+
+# Called by Razorpay and by a Supabase Database Webhook, not by a signed-in
+# browser, so they authenticate with their own signatures/secrets instead of a JWT.
+[functions.razorpay-webhook]
+verify_jwt = false
+
+[functions.notify-whatsapp]
+verify_jwt = false

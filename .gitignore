@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets: never commit env files (the template is fine)
+.env*
+!.env.example
+supabase/functions/.env

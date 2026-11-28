@@ -7,9 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint src",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:seed": "node scripts/gen-seed.mjs",
+    "db:seed:check": "node scripts/gen-seed.mjs --check",
+    "db:test": "node scripts/test-sql.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "lenis": "^1.3.29",
     "lucide-react": "^1.56.0",
     "motion": "^14.14.0",
@@ -18,6 +22,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
