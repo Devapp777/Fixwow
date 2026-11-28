@@ -1,22 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/Fixwow/fixwow-logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0e2a47" />
-    <meta name="description" content="FixWow - Bengaluru's #1 On-Demand Doorstep Repair & Services: Bike & Car servicing, Electronics & Appliances, House Wiring & Electrician, Painting, Plumbing, Masonry, Cleaning, Refurbished Used Goods & Genuine Spare Parts. Doorstep in 30 mins." />
-    <meta name="keywords" content="FixWow, Bengaluru doorstep service, bike repair Bangalore, car mechanic doorstep, electrician Chokkana Halli, home painting Bengaluru, appliance repair Shobha City, used goods Bangalore, spare parts store" />
-    <title>FixWow | On-Demand Doorstep Repairs, Automobile & Home Services Bengaluru</title>
-    
-    <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script type="module" crossorigin src="/Fixwow/assets/index-uGdp1YRH.js"></script>
-    <link rel="stylesheet" crossorigin href="/Fixwow/assets/index-CtbMuhCU.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>FixWow — Doorstep repairs & home services in Karnataka</title>
+    <meta name="description" content="Doorstep repairs and home services across Karnataka — bikes, cars, appliances, wiring, plumbing, painting and cleaning, plus certified refurbished cars, bikes and electronics. Live in Bengaluru." />
+    <meta name="theme-color" content="#f6f3ee" />
+    <link rel="icon" type="image/svg+xml" href="/Fixwow/favicon.svg" />
+    <link rel="apple-touch-icon" href="/Fixwow/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FixWow" />
+    <meta property="og:title" content="FixWow — Doorstep repairs & home services in Karnataka" />
+    <meta property="og:description" content="Rate card upfront, pay after service, 30-day rework guarantee. Live in Bengaluru, opening across Karnataka." />
+    <meta property="og:image" content="https://devapp777.github.io/Fixwow/img/og-image.jpg" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Bricolage Grotesque (display) · Inter (body) · Noto Sans Kannada (ಕನ್ನಡ, loaded only when Kannada glyphs render) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" type="image/webp" href="/Fixwow/img/hero-technician-720.webp" media="(max-width: 959px)" />
+    <link rel="preload" as="image" type="image/webp" href="/Fixwow/img/hero-technician-1280.webp" media="(min-width: 960px)" />
+    <script>
+      // Apply saved theme before first paint to avoid a flash.
+      try {
+        var t = JSON.parse(localStorage.getItem('fixwow:v2:theme'));
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        if (localStorage.getItem('fixwow:v2:lang') === 'kn') document.documentElement.lang = 'kn';
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/Fixwow/assets/index-FWrrhC8S.js"></script>
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/rolldown-runtime-CbXtAM7H.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/motion-jVa5218E.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/react-CrEXNptS.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/router-DE9niHEM.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/createLucideIcon-Bv_eXR0U.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/storage-Cw34R46Q.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/format-CO8A-j4j.js">
+    <link rel="stylesheet" crossorigin href="/Fixwow/assets/index-Cb-sgLo9.css">
   </head>
   <body>
+    <noscript>FixWow needs JavaScript to book services. Call +91 90190 88160 or WhatsApp us.</noscript>
     <div id="root"></div>
   </body>
 </html>

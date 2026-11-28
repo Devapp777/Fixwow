@@ -1,0 +1,1 @@
+import{j as e,k as t,n}from"./index-FWrrhC8S.js";function r(r){let{data:i,loading:a}=n(async()=>{let[n,i]=await Promise.all([t(r?{vertical:r}:{}),e()]);return{items:n,sellers:i}},[r],[`listings`,`sellers`]);return{loading:a,items:i?.items||[],sellers:i?.sellers||[],sellerOf:e=>i?.sellers.find(t=>t.id===e.seller_id)}}export{r as t};
