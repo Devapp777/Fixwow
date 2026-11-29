@@ -1,1 +1,0 @@
-import{O as e,j as t,n}from"./index-BxUnVDid.js";function r(r){let{data:i,loading:a}=n(async()=>{let[n,i]=await Promise.all([e(r?{vertical:r}:{}),t()]);return{items:n,sellers:i}},[r],[`listings`,`sellers`]);return{loading:a,items:i?.items||[],sellers:i?.sellers||[],sellerOf:e=>i?.sellers.find(t=>t.id===e.seller_id)}}export{r as t};
