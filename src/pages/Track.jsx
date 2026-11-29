@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Check, Phone, MessageCircle, UserRound, Search, CircleAlert, MapPin, CalendarClock, Wrench } from 'lucide-react';
+import { Check, Phone, MessageCircle, UserRound, Search, CircleAlert, MapPin, CalendarClock, Wrench, Share2, Lock } from 'lucide-react';
 import usePageMeta from '../components/ui/usePageMeta';
 import { Skeleton } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 import Modal from '../components/ui/Modal';
 import useData from '../lib/useData';
-import { getBooking, cancelBooking, watchBooking, BOOKING_FLOW, BOOKING_STATUSES, statusLabel, isConnected, paymentsEnabled } from '../lib/api';
+import { getBooking, cancelBooking, rescheduleBooking, watchBooking, trackUrl, BOOKING_FLOW, BOOKING_STATUSES, statusLabel, isConnected, paymentsEnabled } from '../lib/api';
+import { nextSevenDays, TIME_WINDOWS } from '../lib/slots';
+import { ONLINE_CHANGE_CUTOFF_HOURS, MAX_RESCHEDULES } from '../lib/tracking';
 import { payForBooking } from '../lib/razorpay';
 import { formatDateTime, formatDate, priceLabel } from '../lib/format';
 import { formatIndianPhone } from '../lib/validation';
@@ -40,14 +42,68 @@ function VerifyLast4({ onSubmit }) {
   );
 }
 
+function RescheduleModal({ open, onClose, booking, proof }) {
+  const [days] = useState(() => nextSevenDays());
+  const [date, setDate] = useState(null);
+  const [win, setWin] = useState(null);
+  const [state, setState] = useState({ busy: false, err: '' });
+  const day = days.find((d) => d.key === date);
+  const submit = async () => {
+    setState({ busy: true, err: '' });
+    try {
+      await rescheduleBooking(booking.id, { date, window: TIME_WINDOWS.find((w) => w.id === win).label, ...proof });
+      setState({ busy: false, err: '' });
+      onClose(true);
+    } catch (e) {
+      setState({ busy: false, err: e.message });
+    }
+  };
+  return (
+    <Modal open={open} onClose={() => onClose(false)} title="Reschedule booking" size="sm"
+      footer={<><button className="btn btn--ghost" onClick={() => onClose(false)} data-autofocus>Keep current slot</button><button className="btn btn--dark" onClick={submit} disabled={!date || !win || state.busy}>{state.busy ? 'Saving…' : 'Move my slot'}</button></>}>
+      <p className="muted">A coordinator re-confirms the new slot (and the technician) after you move it.</p>
+      <div className="bk__days" role="radiogroup" aria-label="Pick a new day" style={{ marginTop: 12 }}>
+        {days.map((d) => (
+          <button key={d.key} type="button" role="radio" aria-checked={date === d.key} disabled={!d.hasAvailability} className={`bk__day ${date === d.key ? 'is-on' : ''}`} onClick={() => { setDate(d.key); setWin(null); }}>
+            <span className="bk__day-w">{d.offset === 0 ? 'Today' : d.offset === 1 ? 'Tomorrow' : d.weekday}</span>
+            <span className="bk__day-d num">{d.day}</span>
+            <span className="bk__day-m">{d.month}</span>
+          </button>
+        ))}
+      </div>
+      {day && (
+        <div className="bk__windows" role="radiogroup" aria-label="Pick a new time" style={{ marginTop: 12 }}>
+          {day.windows.map((w) => (
+            <button key={w.id} type="button" role="radio" aria-checked={win === w.id} disabled={!w.available} className={`bk__win ${win === w.id ? 'is-on' : ''}`} onClick={() => setWin(w.id)}>{w.label}</button>
+          ))}
+        </div>
+      )}
+      {state.err && <p className="notice notice--error" role="alert" style={{ marginTop: 12 }}><CircleAlert size={15} /> {state.err}</p>}
+    </Modal>
+  );
+}
+
+/** Slot start as epoch ms (IST), used to hide online changes inside the cutoff. */
+function slotStartMs(slot) {
+  const w = TIME_WINDOWS.find((x) => x.label === slot.window);
+  return new Date(`${slot.date}T${String(w ? w.start : 7).padStart(2, '0')}:00:00+05:30`).getTime();
+}
+
 export default function Track() {
   const { bookingId } = useParams();
   usePageMeta(bookingId ? `Booking ${bookingId}` : 'Track your booking', 'Live status of your FixWow booking: confirmation, technician assignment, arrival and completion.');
   // Connected mode: anonymous visitors prove ownership with the last 4 digits of
   // the booking phone (remembered automatically on the device that booked).
+  // Share links carry a public token (?t=…) that opens the booking without digits.
+  const [params] = useSearchParams();
+  const token = params.get('t') || '';
   const [last4, setLast4] = useState('');
-  const { data: b, loading } = useData(() => (bookingId ? getBooking(bookingId, last4 ? { phoneLast4: last4 } : undefined) : Promise.resolve(null)), [bookingId, last4], ['bookings', 'auth']);
+  const proof = { ...(token ? { token } : {}), ...(last4 ? { phoneLast4: last4 } : {}) };
+  const { data: b, loading, error } = useData(() => (bookingId ? getBooking(bookingId, proof) : Promise.resolve(null)), [bookingId, last4, token], ['bookings', 'auth']);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [resched, setResched] = useState(false);
+  const [shared, setShared] = useState('');
+  const [nowMs] = useState(() => Date.now());
   const [cancelErr, setCancelErr] = useState('');
   const [payState, setPayState] = useState({ busy: false, msg: '', err: '' });
 
@@ -77,11 +133,21 @@ export default function Track() {
     );
   }
 
-  if (!b && isConnected) {
+  if (error?.code === 'locked') {
     return (
       <div className="container trk">
-        <EmptyState icon={<Search size={32} />} title={last4 ? `No booking ${bookingId} for that number` : `Verify booking ${bookingId}`} action={<VerifyLast4 onSubmit={setLast4} />}>
-          {last4 ? 'Check the booking ID and the last 4 digits of the mobile number you booked with — or WhatsApp us and we’ll look it up.' : 'For your privacy, enter the last 4 digits of the mobile number used for this booking. Signed in? '}
+        <EmptyState icon={<Lock size={32} />} title="Tracking paused for this booking" action={<a className="btn btn--whatsapp" href={waLink(`Hi FixWow, I need help tracking booking ${bookingId}.`)} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp us</a>}>
+          {error.message} Use the tracking link from your confirmation to open it right away.
+        </EmptyState>
+      </div>
+    );
+  }
+
+  if (!b && (isConnected || token)) {
+    return (
+      <div className="container trk">
+        <EmptyState icon={<Search size={32} />} title={last4 ? `No booking ${bookingId} for that number` : token ? `That tracking link didn’t work` : `Verify booking ${bookingId}`} action={<VerifyLast4 onSubmit={setLast4} />}>
+          {last4 || token ? 'Check the booking ID and the last 4 digits of the mobile number you booked with — or WhatsApp us and we’ll look it up.' : 'For your privacy, enter the last 4 digits of the mobile number used for this booking. Signed in? '}
           {!last4 && <Link className="link-u link-u--static" to="/account">See all your bookings</Link>}
         </EmptyState>
       </div>
@@ -101,16 +167,26 @@ export default function Track() {
   const cancelled = b.status === 'cancelled';
   const currentIdx = BOOKING_FLOW.indexOf(b.status);
   const reached = (s) => b.history.filter((h) => h.status === s).pop();
+  const beforeCutoff = slotStartMs(b.slot) - ONLINE_CHANGE_CUTOFF_HOURS * 3600000 > nowMs;
   const canCancel = ['requested', 'confirmed', 'technician_assigned'].includes(b.status);
+  const canReschedule = canCancel && beforeCutoff && (b.rescheduleCount || 0) < MAX_RESCHEDULES;
   const slotDate = formatDate(`${b.slot.date}T12:00:00+05:30`, { weekday: 'short', year: undefined });
 
   const doCancel = async () => {
     try {
-      await cancelBooking(b.id, { by: 'customer', reason: 'Cancelled from tracking page', phoneLast4: last4 || undefined });
+      await cancelBooking(b.id, { by: 'customer', reason: 'Cancelled from tracking page', ...proof });
       setConfirmCancel(false);
     } catch (e) {
       setCancelErr(e.message);
     }
+  };
+
+  const share = async () => {
+    const url = trackUrl(b);
+    try {
+      if (navigator.share) await navigator.share({ title: `FixWow booking ${b.id}`, url });
+      else { await navigator.clipboard.writeText(url); setShared('Tracking link copied'); }
+    } catch { /* dismissed or clipboard blocked */ }
   };
 
   const paid = b.payment?.status === 'paid';
@@ -207,13 +283,24 @@ export default function Track() {
             <div className="trk__actions">
               <a className="btn btn--whatsapp" href={waLink(`Hi FixWow, about booking ${b.id}: `)} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp us</a>
               <a className="btn btn--ghost" href={companyInfo.phoneHref}><Phone size={16} /> Call {companyInfo.phone}</a>
+              {canReschedule && <button className="btn btn--ghost" onClick={() => setResched(true)}><CalendarClock size={16} /> Reschedule</button>}
               {canCancel && <button className="btn btn--ghost trk__cancel" onClick={() => setConfirmCancel(true)}>Cancel booking</button>}
             </div>
-            <p className="field__hint">Free cancellation up to {companyInfo.policy.freeCancelHours} hours before your slot. <Link className="link-u link-u--static" to="/terms#cancel">Policy</Link></p>
+            <p className="field__hint">Free cancellation up to {companyInfo.policy.freeCancelHours} hours before your slot. {canCancel && !beforeCutoff ? 'Online changes have closed for this slot — call or WhatsApp us. ' : ''}<Link className="link-u link-u--static" to="/terms#cancel">Policy</Link></p>
           </div>
+
+          {b.trackToken && (
+            <div className="trk__card">
+              <h2 className="trk__h">Share tracking</h2>
+              <p className="muted">Anyone with this link can see the status, slot and technician — not your address or full number.</p>
+              <button className="btn btn--ghost btn--block" onClick={share} style={{ marginTop: 12 }}><Share2 size={16} /> Share tracking link</button>
+              {shared && <p className="field__hint" role="status">{shared}</p>}
+            </div>
+          )}
         </aside>
       </div>
 
+      {resched && <RescheduleModal open={resched} booking={b} proof={proof} onClose={() => setResched(false)} />}
       <Modal open={confirmCancel} onClose={() => setConfirmCancel(false)} title="Cancel this booking?" size="sm" footer={<><button className="btn btn--ghost" onClick={() => setConfirmCancel(false)} data-autofocus>Keep booking</button><button className="btn btn--dark" onClick={doCancel}>Yes, cancel</button></>}>
         <p>{b.service.name} on {slotDate}, {b.slot.window}.</p>
         {cancelErr && <p className="notice notice--error" style={{ marginTop: 12 }}><CircleAlert size={15} /> {cancelErr}</p>}

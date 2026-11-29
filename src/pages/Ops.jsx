@@ -8,7 +8,7 @@ import useData from '../lib/useData';
 import {
   listBookings, updateBookingStatus, assignTechnician, seedDemoBookings, BOOKING_STATUSES, statusLabel,
   listOrders, updateOrderStatus, ORDER_STATUSES, listWaitlist, listLeads, updateLeadStatus, LEAD_TYPES, LEAD_STATUSES,
-  isConnected, watchOps,
+  isConnected, watchOps, trackPath,
 } from '../lib/api';
 import { useSession, signOut } from '../lib/auth';
 import PhoneOtpForm from '../components/auth/PhoneOtpForm';
@@ -323,7 +323,7 @@ function BookingDetail({ b }) {
       <div className="ops-detail__actions">
         {next && <button className="btn btn--primary btn--sm" onClick={() => updateBookingStatus(b.id, next)} data-autofocus>Mark {statusLabel(next).toLowerCase()}</button>}
         {!['completed', 'cancelled'].includes(b.status) && <button className="btn btn--ghost btn--sm" onClick={() => updateBookingStatus(b.id, 'cancelled', { note: 'Cancelled by ops' })}>Cancel</button>}
-        <Link className="btn btn--ghost btn--sm" to={`/track/${b.id}`} target="_blank">Customer view</Link>
+        <Link className="btn btn--ghost btn--sm" to={trackPath(b)} target="_blank">Customer view</Link>
       </div>
 
       <dl className="ops-dl">

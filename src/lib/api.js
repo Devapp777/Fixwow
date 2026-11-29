@@ -29,12 +29,14 @@ export const subscribe = subscribeStore;
 
 // Bookings
 export const createBooking = call('createBooking');
-export const getBooking = call('getBooking'); // (id, { phoneLast4 }?)
+export const getBooking = call('getBooking'); // (id, { token, phoneLast4 }?) -> booking | null; throws code 'locked'
 export const listBookings = call('listBookings');
 export const listMyBookings = call('listMyBookings');
 export const updateBookingStatus = call('updateBookingStatus');
 export const assignTechnician = call('assignTechnician');
-export const cancelBooking = call('cancelBooking'); // (id, { by, reason, phoneLast4 }?)
+export const cancelBooking = call('cancelBooking'); // (id, { by, reason, token, phoneLast4 }?)
+export const rescheduleBooking = call('rescheduleBooking'); // (id, { date, window, token, phoneLast4 })
+export { trackPath, trackUrl } from './tracking';
 export const seedDemoBookings = call('seedDemoBookings');
 
 // Orders

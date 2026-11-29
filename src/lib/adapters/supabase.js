@@ -7,6 +7,7 @@
 import { supabase } from '../supabase';
 import { read, write, notify } from '../storage';
 import { filterBookings, phoneDigits, phoneLast4 } from '../constants';
+import { deviceHint, lockedError } from '../tracking';
 
 const fail = (error) => {
   const e = new Error(error?.message || 'Something went wrong. Please try again or WhatsApp us.');
@@ -29,13 +30,31 @@ async function currentUser() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Tracking keys: the last 4 phone digits for bookings made on this     */
-/* device, so /track/:id opens without asking (anonymous customers).    */
+/* Tracking keys: the public token (and last 4 phone digits) for        */
+/* bookings opened on this device, so /track/:id opens without asking.  */
 /* ------------------------------------------------------------------ */
-const trackKey = (id) => read('trackKeys', {})[String(id).toUpperCase()] || null;
-function rememberTrackKey(id, last4) {
-  if (!id || !/^\d{4}$/.test(last4 || '')) return;
-  write('trackKeys', { ...read('trackKeys', {}), [String(id).toUpperCase()]: last4 });
+const trackKey = (id) => {
+  const v = read('trackKeys', {})[String(id).toUpperCase()];
+  return typeof v === 'string' ? { last4: v } : v || {};
+};
+function rememberTrackKey(id, { last4, token } = {}) {
+  if (!id) return;
+  const prev = trackKey(id);
+  const next = { ...prev };
+  if (/^\d{4}$/.test(last4 || '')) next.last4 = last4;
+  if (/^[a-z2-7]{10}$/.test(token || '')) next.token = token;
+  write('trackKeys', { ...read('trackKeys', {}), [String(id).toUpperCase()]: next });
+}
+/** RPC args proving access to a booking (explicit values win over remembered ones). */
+function proof(code, { phoneLast4: last4, token } = {}) {
+  const k = trackKey(code);
+  return { phone_last4: last4 || k.last4 || null, token: token || k.token || null, client_hint: deviceHint() };
+}
+/** null -> not found / not allowed; { locked } -> throw; else the booking. */
+function guarded(code, b, args) {
+  if (b?.locked) throw lockedError(b);
+  if (b) rememberTrackKey(code, { last4: args.phone_last4, token: b.trackToken || args.token });
+  return b || null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -60,28 +79,28 @@ export async function createBooking(input) {
       paymentMethod: input.paymentMethod === 'online' ? 'online' : 'pay_after_service',
     },
   });
-  rememberTrackKey(booking.id, phoneLast4(customer.phone));
+  rememberTrackKey(booking.id, { last4: phoneLast4(customer.phone), token: booking.trackToken });
   notify('bookings');
   return booking;
 }
 
 /**
- * Signed-in owners/ops read the full booking; everyone else needs the last 4
- * digits of the booking phone (remembered automatically on the booking device).
- * Returns null when not found / not allowed – the Track page then asks for them.
+ * Signed-in owners/ops read the full booking; everyone else needs the public
+ * tracking token (share link) or the last 4 digits of the booking phone, both
+ * remembered on the booking device. Returns null when not found / not allowed
+ * (the Track page then asks for the digits); throws code 'locked' after too
+ * many wrong attempts.
  */
-export async function getBooking(id, { phoneLast4: last4 } = {}) {
+export async function getBooking(id, opts = {}) {
   const code = String(id || '').trim().toUpperCase();
   if (!code) return null;
   if (await currentUser()) {
     const own = await rpc('get_booking', { booking_code: code });
     if (own) return own;
   }
-  const key = last4 || trackKey(code);
-  if (!key) return null;
-  const b = await rpc('track_booking', { booking_code: code, phone_last4: key });
-  if (b && last4) rememberTrackKey(code, last4);
-  return b || null;
+  const args = proof(code, opts);
+  if (!args.phone_last4 && !args.token) return null;
+  return guarded(code, await rpc('track_booking', { booking_code: code, ...args }), args);
 }
 
 export async function listBookings(filters = {}) {
@@ -109,8 +128,21 @@ export async function assignTechnician(id, { name, phone }) {
   return b;
 }
 
-export async function cancelBooking(id, { reason = '', phoneLast4: last4 } = {}) {
-  const b = await rpc('cancel_booking', { booking_code: id, phone_last4: last4 || trackKey(id), reason });
+export async function cancelBooking(id, { reason = '', ...opts } = {}) {
+  const code = String(id || '').trim().toUpperCase();
+  const args = proof(code, opts);
+  const b = guarded(code, await rpc('cancel_booking', { booking_code: code, reason, ...args }), args);
+  if (!b) throw new Error('Booking not found');
+  notify('bookings');
+  return b;
+}
+
+/** Move the slot (before the technician is en route, >= 2 h before the current slot). */
+export async function rescheduleBooking(id, { date, window: slotWindow, ...opts } = {}) {
+  const code = String(id || '').trim().toUpperCase();
+  const args = proof(code, opts);
+  const b = guarded(code, await rpc('reschedule_booking', { booking_code: code, new_date: date, new_window: slotWindow, ...args }), args);
+  if (!b) throw new Error('Booking not found');
   notify('bookings');
   return b;
 }
@@ -310,7 +342,7 @@ export function watchOps() {
 /* ------------------------------------------------------------------ */
 export async function createPaymentOrder({ kind = 'booking', id }) {
   const { data, error } = await supabase.functions.invoke('create-razorpay-order', {
-    body: { kind, id, phoneLast4: kind === 'booking' ? trackKey(id) : null },
+    body: { kind, id, trackToken: kind === 'booking' ? trackKey(id).token || null : null },
   });
   if (error) {
     // FunctionsHttpError keeps the Response in `context`; surface the function's own message.

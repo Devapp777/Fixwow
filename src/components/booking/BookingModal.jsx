@@ -9,7 +9,7 @@ import { useApp } from '../../context/AppContext';
 import { useI18n } from '../../i18n';
 import { serviceCategories, getService } from '../../data/servicesData';
 import { checkPincode, cityName } from '../../data/cities';
-import { createBooking, joinWaitlist, paymentsEnabled, CONSENT_TEXT, CONSENT_VERSION } from '../../lib/api';
+import { createBooking, joinWaitlist, paymentsEnabled, trackPath, trackUrl, CONSENT_TEXT, CONSENT_VERSION } from '../../lib/api';
 import { payForBooking } from '../../lib/razorpay';
 import '../auth/auth.css';
 import { nextSevenDays } from '../../lib/slots';
@@ -179,7 +179,7 @@ function BookingFlow({ preset, onClose: closeBooking }) {
   };
 
   const waText = result
-    ? `Hi FixWow, please confirm my booking ${result.id}: ${result.service.name} on ${formatDate(result.slot.date + 'T12:00:00+05:30', { year: undefined })}, ${result.slot.window}. Pincode ${result.address.pincode}. Name: ${result.customer.name}.`
+    ? `Hi FixWow, please confirm my booking ${result.id}: ${result.service.name} on ${formatDate(result.slot.date + 'T12:00:00+05:30', { year: undefined })}, ${result.slot.window}. Pincode ${result.address.pincode}. Name: ${result.customer.name}. Tracking: ${trackUrl(result)}`
     : '';
 
   const stepLabels = [t('book.step.service'), t('book.step.address'), t('book.step.slot'), t('book.step.review')];
@@ -427,7 +427,7 @@ function BookingFlow({ preset, onClose: closeBooking }) {
                 {payMsg && <p className="notice" role="status">{payMsg}</p>}
                 <p className="field__hint">A coordinator confirms within 15 minutes (7 AM – 10 PM). You’ll see the technician’s name here once assigned.</p>
                 <div className="bk__done-btns">
-                  <Link to={`/track/${result.id}`} className="btn btn--primary" onClick={closeBooking}>
+                  <Link to={trackPath(result)} className="btn btn--primary" onClick={closeBooking}>
                     {t('book.trackLink')} <ArrowRight size={16} className="arrow" />
                   </Link>
                   <a href={waLink(waText)} target="_blank" rel="noreferrer" className="btn btn--whatsapp">

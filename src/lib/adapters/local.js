@@ -6,6 +6,8 @@
 import { read, write } from '../storage';
 import { istDateKey } from '../format';
 import { INITIAL_SELLERS, INITIAL_MARKETPLACE_PRODUCTS } from '../../data/marketplaceData';
+import { TRACK_LIMITS, ONLINE_CHANGE_CUTOFF_HOURS, MAX_RESCHEDULES, deviceHint, newTrackToken, lockedError } from '../tracking';
+import { TIME_WINDOWS } from '../slots';
 import { BOOKING_STATUSES, BOOKING_FLOW, LEAD_TYPES, CONSENT_TEXT, CONSENT_VERSION, filterBookings, phoneDigits } from '../constants';
 
 const LATENCY = 160; // ms, simulated so loading states are exercised
@@ -30,7 +32,13 @@ function nextId(prefix) {
 /* Bookings                                                             */
 /* ------------------------------------------------------------------ */
 function getBookings() {
-  return read('bookings', []);
+  const list = read('bookings', []);
+  // Bookings saved before tracking tokens existed get one on first read.
+  if (list.some((b) => !b.trackToken)) {
+    for (const b of list) if (!b.trackToken) b.trackToken = newTrackToken();
+    write('bookings', list);
+  }
+  return list;
 }
 function saveBookings(list) {
   write('bookings', list);
@@ -53,6 +61,7 @@ export async function createBooking(input) {
 
   const booking = {
     id: nextId('FW'),
+    trackToken: newTrackToken(),
     createdAt: now(),
     updatedAt: now(),
     status: 'requested',
@@ -61,6 +70,7 @@ export async function createBooking(input) {
     address,
     service,
     slot,
+    rescheduleCount: 0,
     notes: input.notes || '',
     price: {
       base: service.price,
@@ -81,10 +91,39 @@ export async function createBooking(input) {
   return clone(booking);
 }
 
-export async function getBooking(id) {
+/* Access rules mirror track_booking() in Postgres: a valid token always works;
+ * last-4 checks are rate limited per booking and per client. In demo mode every
+ * booking lives in this browser, so with no proof at all the booking is shown
+ * (the equivalent of the connected adapter's remembered device keys). */
+const findBooking = (id) => getBookings().find((x) => x.id.toUpperCase() === String(id || '').trim().toUpperCase()) || null;
+function access(id, { token, phoneLast4: last4 } = {}) {
+  const code = String(id || '').trim().toUpperCase();
+  const b = findBooking(code);
+  if (b && token && b.trackToken === String(token).trim().toLowerCase()) return { b, redact: true };
+  if (!token && !last4) return { b, redact: false };
+  const since = Date.now() - TRACK_LIMITS.windowMinutes * 60000;
+  const hint = deviceHint();
+  const attempts = read('trackAttempts', []).filter((a) => a.at > since);
+  const forCode = attempts.filter((a) => a.code === code);
+  const forClient = attempts.filter((a) => a.hint === hint);
+  if (forCode.length >= TRACK_LIMITS.perBooking || forClient.length >= TRACK_LIMITS.perClient) {
+    const oldest = Math.min(...(forCode.length >= TRACK_LIMITS.perBooking ? forCode : forClient).map((a) => a.at));
+    const secs = Math.max(1, Math.ceil((oldest + TRACK_LIMITS.windowMinutes * 60000 - Date.now()) / 1000));
+    throw lockedError({ retryAfterSeconds: secs, message: `Too many attempts. Please try again in ${Math.ceil(secs / 60)} min, or WhatsApp us.` });
+  }
+  if (b && /^\d{4}$/.test(last4 || '') && phoneDigits(b.customer?.phone).endsWith(last4)) return { b, redact: true };
+  write('trackAttempts', [...attempts, { code, hint, at: Date.now() }]);
+  return { b: null };
+}
+function redacted(b) {
+  return { ...b, customer: { ...b.customer, phone: '+91XXXXXX' + phoneDigits(b.customer.phone).slice(-4) }, address: { ...b.address, line: null, landmark: null }, notes: '', redacted: true };
+}
+
+/** (id, { token, phoneLast4 }?) -> booking | null; throws code 'locked'. */
+export async function getBooking(id, opts) {
   await wait(120);
-  const b = getBookings().find((x) => x.id.toUpperCase() === String(id || '').toUpperCase());
-  return b ? clone(b) : null;
+  const { b, redact } = access(id, opts);
+  return b ? clone(redact ? redacted(b) : b) : null;
 }
 
 /** filters: { status, date (YYYY-MM-DD slot date), citySlug, zoneId, q } */
@@ -137,9 +176,11 @@ export async function assignTechnician(id, { name, phone }) {
   });
 }
 
-export async function cancelBooking(id, { by = 'customer', reason = '' } = {}) {
+export async function cancelBooking(id, { by = 'customer', reason = '', ...proof } = {}) {
   await wait(100);
-  return mutateBooking(id, (b) => {
+  const a = by === 'ops' ? { b: findBooking(id) } : access(id, proof);
+  if (!a.b) throw new Error('Booking not found');
+  const out = mutateBooking(a.b.id, (b) => {
     if (['completed', 'cancelled'].includes(b.status)) throw new Error('This booking can no longer be cancelled');
     if (by === 'customer' && !['requested', 'confirmed', 'technician_assigned'].includes(b.status))
       throw new Error('Your technician is already on the way – please call us to cancel');
@@ -147,6 +188,40 @@ export async function cancelBooking(id, { by = 'customer', reason = '' } = {}) {
     b.history.push({ status: 'cancelled', at: now(), by, note: reason });
     return b;
   });
+  return a.redact ? redacted(out) : out;
+}
+
+/** IST wall-clock Date for a slot (date YYYY-MM-DD + window start hour). */
+const slotStart = (date, label) => {
+  const w = TIME_WINDOWS.find((x) => x.label === label);
+  return new Date(`${date}T${String(w ? w.start : 7).padStart(2, '0')}:00:00+05:30`);
+};
+
+/** Mirrors reschedule_booking() in Postgres. */
+export async function rescheduleBooking(id, { date, window: label, by = 'customer', ...proof } = {}) {
+  await wait(100);
+  const a = by === 'ops' ? { b: findBooking(id) } : access(id, proof);
+  if (!a.b) throw new Error('Booking not found');
+  const out = mutateBooking(a.b.id, (b) => {
+    if (!['requested', 'confirmed', 'technician_assigned'].includes(b.status))
+      throw new Error('This booking can no longer be rescheduled online – please call or WhatsApp us');
+    if (!date || !TIME_WINDOWS.some((w) => w.label === label)) throw new Error('Pick a valid date and time slot');
+    if (by !== 'ops') {
+      if ((b.rescheduleCount || 0) >= MAX_RESCHEDULES) throw new Error(`This booking has been rescheduled ${MAX_RESCHEDULES} times – please call or WhatsApp us`);
+      if (slotStart(b.slot.date, b.slot.window).getTime() - ONLINE_CHANGE_CUTOFF_HOURS * 3600000 < Date.now())
+        throw new Error(`Online rescheduling closes ${ONLINE_CHANGE_CUTOFF_HOURS} hours before your slot – please call or WhatsApp us`);
+      const next = slotStart(date, label).getTime();
+      if (next < Date.now() + 90 * 60000 || date > istDateKey(30)) throw new Error('Pick a slot at least 90 minutes from now and within 30 days');
+    }
+    if (b.slot.date === date && b.slot.window === label) return b;
+    b.slot = { date, window: label };
+    b.rescheduleCount = (b.rescheduleCount || 0) + 1;
+    b.status = 'requested';
+    b.technician = null;
+    b.history.push({ status: 'requested', at: now(), by, note: `Rescheduled to ${date}, ${label}` });
+    return b;
+  });
+  return a.redact ? redacted(out) : out;
 }
 
 /* ------------------------------------------------------------------ */

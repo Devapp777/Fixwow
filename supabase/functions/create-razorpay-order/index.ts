@@ -1,4 +1,4 @@
-// POST { kind: 'booking' | 'order', id: string, phoneLast4?: string }
+// POST { kind: 'booking' | 'order', id: string, trackToken?: string }
 // Creates a Razorpay order for a FixWow booking/order. The amount is ALWAYS
 // computed here from the database (services rate card / server-priced order),
 // never taken from the client.
@@ -15,7 +15,7 @@ Deno.serve(async (req) => {
   const keySecret = Deno.env.get('RAZORPAY_KEY_SECRET');
   if (!keyId || !keySecret) return json(req, { error: 'Online payments are not configured yet. Please pay after the service.' }, 503);
 
-  let body: { kind?: string; id?: string; phoneLast4?: string | null };
+  let body: { kind?: string; id?: string; trackToken?: string | null };
   try {
     body = await req.json();
   } catch {
@@ -27,7 +27,8 @@ Deno.serve(async (req) => {
 
   const db = adminClient();
 
-  // Who is calling? (optional: anonymous customers prove ownership with phone last-4)
+  // Who is calling? (optional: anonymous customers prove access with the booking's
+  // public tracking token – not phone digits, which would be an unthrottled oracle)
   type AuthUser = { id: string; phone?: string; app_metadata?: Record<string, unknown> };
   let user: AuthUser | null = null;
   const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
@@ -42,11 +43,12 @@ Deno.serve(async (req) => {
     isOps = data?.role === 'ops';
   }
   const caller = user as AuthUser | null;
-  const owns = (row: { customer_id: string | null; customer_phone_digits: string }): boolean =>
+  const token = /^[a-z2-7]{10}$/.test(body.trackToken || '') ? body.trackToken! : null;
+  const owns = (row: { customer_id: string | null; customer_phone_digits: string; track_token?: string | null }): boolean =>
     Boolean(isOps ||
     (caller && row.customer_id === caller.id) ||
     (caller?.phone && phoneDigits(caller.phone) === row.customer_phone_digits) ||
-    (/^\d{4}$/.test(body.phoneLast4 || '') && row.customer_phone_digits.endsWith(body.phoneLast4!)));
+    (token && row.track_token === token));
 
   let amountInr: number;
   let receipt: string;
@@ -57,7 +59,7 @@ Deno.serve(async (req) => {
   if (kind === 'booking') {
     const { data: b } = await db
       .from('bookings')
-      .select('id, status, payment_status, service_id, customer_id, customer_name, customer_phone, customer_phone_digits')
+      .select('id, status, payment_status, service_id, customer_id, customer_name, customer_phone, customer_phone_digits, track_token')
       .eq('id', id)
       .maybeSingle();
     if (!b || !owns(b)) return json(req, { error: 'Booking not found' }, 404);

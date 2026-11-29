@@ -6,7 +6,7 @@ import { Skeleton } from '../components/ui/Skeleton';
 import PhoneOtpForm from '../components/auth/PhoneOtpForm';
 import useData from '../lib/useData';
 import { useSession, signOut } from '../lib/auth';
-import { listMyBookings, statusLabel, isConnected } from '../lib/api';
+import { listMyBookings, statusLabel, isConnected, trackPath } from '../lib/api';
 import { formatDate, priceLabel } from '../lib/format';
 import { formatIndianPhone } from '../lib/validation';
 import { useApp } from '../context/AppContext';
@@ -64,7 +64,7 @@ function MyBookings() {
           </div>
           <div className="acct-item__right">
             <span className={`tag ${b.status === 'cancelled' ? '' : 'tag--accent'}`}>{statusLabel(b.status)}</span>
-            <Link className="btn btn--ghost btn--sm" to={`/track/${b.id}`}>Track <ArrowRight size={14} /></Link>
+            <Link className="btn btn--ghost btn--sm" to={trackPath(b)}>Track <ArrowRight size={14} /></Link>
           </div>
         </li>
       ))}

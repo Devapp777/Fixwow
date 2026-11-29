@@ -38,6 +38,7 @@ const payload = (phone, extra = {}) => JSON.stringify({
   consent: { text: 'I agree', version: 'v1' }, ...extra,
 });
 const ANON = { role: 'anon' };
+const opsC0 = () => ({ role: 'authenticated', sub: '99999999-9999-9999-9999-999999999999', phone: '919000000099', app_metadata: { role: 'ops' } });
 let b1 = one(await as('anon', ANON, `select public.create_booking($1::jsonb)`, [payload('+919845012345')]));
 let b2 = one(await as('anon', ANON, `select public.create_booking($1::jsonb)`, [payload('+919900123456')]));
 ok(b1.id === `FW-${yymmdd}-001` && b2.id === `FW-${yymmdd}-002`, `booking ids ${b1.id}, ${b2.id}`);
@@ -57,7 +58,56 @@ try { await as('anon', ANON, `select public.list_bookings()`); ok(false, 'anon l
 const t = one(await as('anon', ANON, `select public.track_booking($1, '2345')`, [b1.id.toLowerCase()]));
 ok(t && t.redacted && t.address.line === null && t.customer.phone.endsWith('2345') && t.customer.phone.includes('XXXX'), 'track_booking redacts + masks');
 ok(one(await as('anon', ANON, `select public.track_booking($1, '0000')`, [b1.id])) === null, 'track_booking wrong last4 -> null');
-try { await as('anon', ANON, `select public.cancel_booking($1, '0000', 'x')`, [b2.id]); ok(false, 'cancel wrong last4'); } catch { ok(true, 'cancel with wrong last4 rejected'); }
+ok(one(await as('anon', ANON, `select public.cancel_booking($1, '0000', 'x')`, [b2.id])) === null, 'cancel with wrong last4 rejected (null, attempt logged)');
+
+// public tracking token: random, unique, server-generated, opens without digits
+ok(/^[a-z2-7]{10}$/.test(b1.trackToken) && b1.trackToken !== b2.trackToken, `track token generated (${b1.trackToken})`);
+const tk = one(await as('anon', ANON, `select public.track_booking($1, null, $2)`, [b1.id, b1.trackToken]));
+ok(tk && tk.id === b1.id && tk.redacted && tk.address.line === null, 'token opens redacted tracking view without phone digits');
+ok(one(await as('anon', ANON, `select public.track_booking($1, null, $2)`, [b1.id, b2.trackToken])) === null, 'token of another booking rejected');
+ok(one(await as('anon', ANON, `select public.track_booking($1)`, [b1.id])) === null, 'no proof -> null');
+try { await as('anon', ANON, `update public.bookings set track_token='aaaaaaaaaa'`); } catch { /* anon has no update */ }
+await db.exec(`update public.bookings set track_token='aaaaaaaaaa' where id='${b1.id}'`);
+ok(one(await db.query(`select track_token from public.bookings where id=$1`, [b1.id])) === b1.trackToken, 'track token cannot be changed by update');
+ok((await as('anon', ANON, `select * from public.track_attempts`).catch(() => ({ rows: null }))).rows === null, 'anon cannot read track_attempts');
+
+// lockout: 5 failures per booking per 15 min, enforced inside the RPC
+await db.exec(`delete from public.track_attempts`);
+const tr = (code, last4, token, hint) => as('anon', ANON, `select public.track_booking($1, $2, $3, $4)`, [code, last4, token, hint]).then(one);
+for (let i = 0; i < 5; i++) await tr(b1.id, String(1000 + i), null, 'dev-A' + i);
+const lk = await tr(b1.id, '2345', null, 'dev-B');
+ok(lk && lk.locked === true && lk.retryAfterSeconds > 0 && lk.retryAfterSeconds <= 900 && !lk.id, `lockout after 5 failures (retry in ${lk?.retryAfterSeconds}s), even with correct digits`);
+ok((await tr(b1.id, null, b1.trackToken, 'dev-B'))?.id === b1.id, 'valid token still works during lockout');
+ok((await as('anon', ANON, `select public.cancel_booking($1, '2345', 'x')`, [b1.id]).then(one))?.locked === true, 'cancel via last4 also locked');
+ok((await tr(b2.id, '3456', null, 'dev-B'))?.id === b2.id, 'other bookings unaffected');
+await db.exec(`update public.track_attempts set created_at = now() - interval '16 minutes'`);
+ok((await tr(b1.id, '2345', null, 'dev-B'))?.id === b1.id, 'lock expires after the 15-minute window');
+// per-client limit: 20 failures across bookings from one client
+await db.exec(`delete from public.track_attempts`);
+for (let i = 0; i < 20; i++) await tr(`FW-000000-${String(i).padStart(3, '0')}`, '1111', null, 'scanner');
+ok((await tr(b2.id, '3456', null, 'scanner'))?.locked === true, 'client locked after 20 failures across bookings');
+ok((await tr(b2.id, '3456', null, 'someone-else'))?.id === b2.id, 'other clients unaffected');
+await db.exec(`delete from public.track_attempts`);
+
+// reschedule (before en_route, >=2h before slot)
+const tomorrow = one(await db.query(`select to_char(public.ist_today() + 1,'YYYY-MM-DD')`));
+const in2 = one(await db.query(`select to_char(public.ist_today() + 2,'YYYY-MM-DD')`));
+let rb = one(await as('anon', ANON, `select public.create_booking($1::jsonb)`, [payload('+919811122334', { slot: { date: tomorrow, window: '4 – 6 PM' } })]));
+ok(one(await as('anon', ANON, `select public.reschedule_booking($1, $2::date, '8 – 10 AM', '0000')`, [rb.id, in2])) === null, 'reschedule with wrong last4 -> null');
+const r1 = one(await as('anon', ANON, `select public.reschedule_booking($1, $2::date, '8 – 10 AM', null, $3)`, [rb.id, in2, rb.trackToken]));
+ok(r1.slot.date === in2 && r1.slot.window === '8 – 10 AM' && r1.status === 'requested' && r1.rescheduleCount === 1 && r1.history.at(-1).note.startsWith('Rescheduled'), 'reschedule via token moves slot + logs event');
+try { await as('anon', ANON, `select public.reschedule_booking($1, $2::date, 'Midnight', null, $3)`, [rb.id, in2, rb.trackToken]); ok(false, 'bad window'); } catch (e) { ok(/valid/.test(e.message), 'reschedule rejects unknown window'); }
+try { await as('anon', ANON, `select public.reschedule_booking($1, public.ist_today() + 40, '8 – 10 AM', null, $2)`, [rb.id, rb.trackToken]); ok(false, 'far date'); } catch (e) { ok(/30 days/.test(e.message), 'reschedule rejects slot > 30 days out'); }
+await as('authenticated', opsC0(), `select public.ops_assign_technician($1,'Ravi','+919811111111')`, [rb.id]);
+const r2 = one(await as('anon', ANON, `select public.reschedule_booking($1, $2::date, '4 – 6 PM', '2334')`, [rb.id, in2]));
+ok(r2.status === 'requested' && r2.technician === null && r2.history.at(-1).status === 'requested', 'reschedule after assignment returns to requested, clears technician');
+await as('authenticated', opsC0(), `select public.ops_update_booking_status($1,'en_route','')`, [rb.id]);
+try { await as('anon', ANON, `select public.reschedule_booking($1, $2::date, '8 – 10 AM', null, $3)`, [rb.id, in2, rb.trackToken]); ok(false, 'en_route'); } catch (e) { ok(/no longer/.test(e.message), 'no reschedule once technician is en route'); }
+const late = one(await db.query(`insert into public.bookings (customer_name, customer_phone, address_line, pincode, city_slug, service_id, slot_date, slot_window, consent_text)
+  values ('L','+919822233445','a','560064','bengaluru','ac-jet-service', public.ist_today(), '8 – 10 AM', 'ok') returning id`));
+await db.exec(`update public.bookings set slot_date = public.ist_today() - 1 where id='${late}'`);
+const lateTok = one(await db.query(`select track_token from public.bookings where id=$1`, [late]));
+try { await as('anon', ANON, `select public.reschedule_booking($1, $2::date, '8 – 10 AM', null, $3)`, [late, in2, lateTok]); ok(false, 'late'); } catch (e) { ok(/2 hours/.test(e.message), 'no online reschedule within 2h of (or after) the slot'); }
 
 // customer signs in with phone OTP
 const CUST = '11111111-1111-1111-1111-111111111111', OPS = '22222222-2222-2222-2222-222222222222', SELL = '33333333-3333-3333-3333-333333333333', SELL2 = '44444444-4444-4444-4444-444444444444';
@@ -75,14 +125,15 @@ try { await as('authenticated', custC, `select public.ops_update_booking_status(
 // ops via profiles.role
 await db.exec(`update public.profiles set role='ops' where id='${OPS}'`);
 const opsC = { role: 'authenticated', sub: OPS, phone: '919000000001' };
-ok(one(await as('authenticated', opsC, `select public.list_bookings()`)).length === 3, 'ops sees all bookings');
+const allB = one(await db.query(`select count(*)::int from public.bookings`));
+ok(one(await as('authenticated', opsC, `select public.list_bookings()`)).length === allB, 'ops sees all bookings');
 await as('authenticated', opsC, `select public.ops_update_booking_status($1,'confirmed','called customer')`, [b1.id]);
 const asg = one(await as('authenticated', opsC, `select public.ops_assign_technician($1,'Ravi','+919811111111')`, [b1.id]));
 ok(asg.status === 'technician_assigned' && asg.technician.name === 'Ravi', 'assign technician advances status');
 ok(asg.history.map((h) => h.status).join('>') === 'requested>confirmed>technician_assigned' && asg.history[1].note === 'called customer' && asg.history[1].by === 'ops', 'status history with notes/actor');
 ok(one(await db.query(`select count(*)::int from public.technicians`)) === 1, 'technician upserted');
 const appOps = { role: 'authenticated', sub: CUST, phone: '919845012345', app_metadata: { role: 'ops' } };
-ok(one(await as('authenticated', appOps, `select public.list_bookings()`)).length === 3, 'ops via JWT app_metadata.role');
+ok(one(await as('authenticated', appOps, `select public.list_bookings()`)).length === allB, 'ops via JWT app_metadata.role');
 
 // customer cancel own via auth; anon cancel via last4
 const c1 = one(await as('authenticated', custC, `select public.cancel_booking($1, null, 'changed plans')`, [b1.id]));
