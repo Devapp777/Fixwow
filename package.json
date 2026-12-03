@@ -12,7 +12,8 @@
     "db:seed:check": "node scripts/gen-seed.mjs --check",
     "db:test": "node scripts/test-sql.mjs",
     "seo:sitemap": "node scripts/gen-seo.mjs",
-    "seo:check": "node scripts/gen-seo.mjs --check"
+    "seo:check": "node scripts/gen-seo.mjs --check",
+    "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

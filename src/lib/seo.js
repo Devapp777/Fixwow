@@ -65,7 +65,7 @@ export function localBusinessJsonLd() {
     name: companyInfo.name,
     description: DEFAULT_DESC,
     url: SITE_URL,
-    logo: `${SITE_URL}apple-touch-icon.png`,
+    logo: `${SITE_URL}icons/icon-512.png`,
     image: OG_IMAGE,
     telephone: '+91 9019088160',
     email: companyInfo.email,
