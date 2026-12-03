@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "db:seed": "node scripts/gen-seed.mjs",
     "db:seed:check": "node scripts/gen-seed.mjs --check",
-    "db:test": "node scripts/test-sql.mjs"
+    "db:test": "node scripts/test-sql.mjs",
+    "seo:sitemap": "node scripts/gen-seo.mjs",
+    "seo:check": "node scripts/gen-seo.mjs --check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

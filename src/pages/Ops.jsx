@@ -101,17 +101,9 @@ const STATUS_NEXT = {
 };
 
 export default function Ops() {
-  usePageMeta('Ops dashboard', 'FixWow operations dashboard (demo).');
+  usePageMeta('Ops dashboard', 'FixWow operations dashboard (demo).', { noindex: true });
   const [unlocked, setUnlocked] = useState(() => isConnected || sessionStorage.getItem(SESSION_KEY) === '1');
   const [tab, setTab] = useState('bookings');
-
-  useEffect(() => {
-    const m = document.createElement('meta');
-    m.name = 'robots';
-    m.content = 'noindex';
-    document.head.appendChild(m);
-    return () => m.remove();
-  }, []);
 
   if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
 

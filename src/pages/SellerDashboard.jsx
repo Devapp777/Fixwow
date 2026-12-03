@@ -52,7 +52,7 @@ const CAT_OPTIONS = [
 ];
 
 export default function SellerDashboard() {
-  usePageMeta('Seller hub', 'Manage your FixWow seller profile and listings.');
+  usePageMeta('Seller hub', 'Manage your FixWow seller profile and listings.', { noindex: true });
   const [sellerId, setSellerId] = useState(() => sessionStorage.getItem(SESSION));
   const { data: seller } = useData(() => (sellerId ? getSeller(sellerId) : Promise.resolve(null)), [sellerId], ['sellers']);
   const { data: listings } = useData(() => (sellerId ? listListings({ sellerId }) : Promise.resolve([])), [sellerId], ['listings']);

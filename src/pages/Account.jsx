@@ -16,7 +16,7 @@ import './track.css';
 
 /** /account – a signed-in customer's bookings (phone OTP). */
 export default function Account() {
-  usePageMeta('My bookings', 'Sign in with your mobile number to see and track your FixWow bookings.');
+  usePageMeta('My bookings', 'Sign in with your mobile number to see and track your FixWow bookings.', { noindex: true });
   const { session, loading } = useSession();
 
   return (

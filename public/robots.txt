@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /Fixwow/ops
+Disallow: /Fixwow/account
+Disallow: /Fixwow/seller/dashboard
+Disallow: /Fixwow/track
+
+Sitemap: https://devapp777.github.io/Fixwow/sitemap.xml

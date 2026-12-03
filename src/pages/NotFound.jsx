@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext';
 import SplitText from '../components/motion/SplitText';
 
 export default function NotFound() {
-  usePageMeta('Page not found');
+  usePageMeta('Page not found', undefined, { noindex: true });
   const { openBooking } = useApp();
   return (
     <section className="section">

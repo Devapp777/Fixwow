@@ -91,7 +91,7 @@ function slotStartMs(slot) {
 
 export default function Track() {
   const { bookingId } = useParams();
-  usePageMeta(bookingId ? `Booking ${bookingId}` : 'Track your booking', 'Live status of your FixWow booking: confirmation, technician assignment, arrival and completion.');
+  usePageMeta(bookingId ? `Booking ${bookingId}` : 'Track your booking', 'Live status of your FixWow booking: confirmation, technician assignment, arrival and completion.', { noindex: true });
   // Connected mode: anonymous visitors prove ownership with the last 4 digits of
   // the booking phone (remembered automatically on the device that booked).
   // Share links carry a public token (?t=…) that opens the booking without digits.
