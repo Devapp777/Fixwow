@@ -45,7 +45,7 @@ jobs:
 
       - name: SPA fallback + disable Jekyll
         run: |
-          cp dist/index.html dist/404.html
+          [ -f dist/404.html ] || cp dist/index.html dist/404.html
           touch dist/.nojekyll
 
       - name: Deploy to gh-pages
