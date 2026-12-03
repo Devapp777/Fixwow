@@ -34,9 +34,12 @@
     <!-- Bricolage Grotesque (display) · Inter (body) · Noto Sans Kannada (ಕನ್ನಡ, loaded only when Kannada glyphs render) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preload" as="image" type="image/webp" href="%BASE_URL%img/hero-technician-720.webp" media="(max-width: 959px)" />
-    <link rel="preload" as="image" type="image/webp" href="%BASE_URL%img/hero-technician-1280.webp" media="(min-width: 960px)" />
+    <!-- Fonts load without blocking first paint (display=swap; system fallback until ready). -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" /></noscript>
+    <!-- Hero image (home and /in/* only; stripped from other routes at build). -->
+    <link rel="preload" as="image" type="image/webp" data-hero-preload href="%BASE_URL%img/hero-technician-720.webp" media="(max-width: 959px)" />
+    <link rel="preload" as="image" type="image/webp" data-hero-preload href="%BASE_URL%img/hero-technician-1280.webp" media="(min-width: 960px)" fetchpriority="high" />
     <script>
       // Apply saved theme before first paint to avoid a flash.
       try {

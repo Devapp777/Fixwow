@@ -21,7 +21,8 @@ export default function ScrollHighlight({ text, as: Tag = 'p', className }) {
   const words = text.split(/\s+/);
   if (reduce) return <Tag ref={ref} className={className}>{text}</Tag>;
   return (
-    <Tag ref={ref} className={`hl ${className || ''}`} aria-label={text}>
+    <Tag ref={ref} className={`hl ${className || ''}`}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((w, i) => {
           const start = i / words.length;

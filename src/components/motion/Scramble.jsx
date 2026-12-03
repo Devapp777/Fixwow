@@ -43,10 +43,10 @@ export default function Scramble({ text, as: Tag = 'span', className, duration =
     <Tag
       ref={ref}
       className={`scramble ${className || ''}`}
-      aria-label={str}
       onMouseEnter={replayOnHover ? () => setRun((r) => r + 1) : undefined}
       {...rest}
     >
+      <span className="sr-only">{str}</span>
       <span className="scramble__sizer" aria-hidden="true">{str}</span>
       <span className="scramble__out" aria-hidden="true">{reduce ? str : out}</span>
     </Tag>

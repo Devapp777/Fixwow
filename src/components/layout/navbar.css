@@ -38,6 +38,10 @@
 .wordmark__wow {
   color: var(--accent);
 }
+/* Light theme: a touch deeper than brand orange so the wordmark clears 3:1 on paper (large bold text). */
+:root:not([data-theme='dark']) .wordmark__wow {
+  color: #e05a00;
+}
 .nav__links {
   display: none;
   gap: var(--s-5);

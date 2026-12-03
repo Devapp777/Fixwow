@@ -426,6 +426,10 @@ p {
   color: var(--accent-text);
   border-color: transparent;
 }
+/* 12px text on the orange wash needs a deeper orange for 4.5:1 in light theme. */
+:root:not([data-theme='dark']) .tag--accent {
+  color: #a84400;
+}
 .tag--success {
   background: var(--success-wash);
   color: var(--success);

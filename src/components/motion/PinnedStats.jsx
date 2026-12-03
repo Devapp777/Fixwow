@@ -8,7 +8,8 @@ function ScrubNumber({ progress, range, to, prefix = '', suffix = '' }) {
   const [n, setN] = useState(0);
   useMotionValueEvent(v, 'change', (latest) => setN(Math.round(latest)));
   return (
-    <span aria-label={`${prefix}${to.toLocaleString('en-IN')}${suffix}`}>
+    <span>
+      <span className="sr-only">{`${prefix}${to.toLocaleString('en-IN')}${suffix}`}</span>
       <span aria-hidden="true">{prefix}{n.toLocaleString('en-IN')}{suffix}</span>
     </span>
   );

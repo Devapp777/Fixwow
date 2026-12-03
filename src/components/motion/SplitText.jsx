@@ -110,7 +110,8 @@ export default function SplitText({
   };
 
   return (
-    <Tag ref={ref} className={className} aria-label={ariaLabel} {...rest}>
+    <Tag ref={ref} className={className} {...rest}>
+      {ariaLabel && <span className="sr-only">{ariaLabel}</span>}
       <motion.span className="split" aria-hidden="true" {...motionProps}>
         {source.map((line, li) => (
           <span className={lines ? 'split-line' : 'split-inline'} key={li}>

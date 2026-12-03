@@ -15,7 +15,8 @@ export default function Counter({ to, duration = 1.2, prefix = '', suffix = '', 
   }, [inView, reduce, to, duration]);
 
   return (
-    <span ref={ref} aria-label={`${prefix}${format(to)}${suffix}`}>
+    <span ref={ref}>
+      <span className="sr-only">{`${prefix}${format(to)}${suffix}`}</span>
       <span aria-hidden="true">{prefix}{format(reduce ? to : val)}{suffix}</span>
     </span>
   );
