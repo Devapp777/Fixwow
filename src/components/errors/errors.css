@@ -1,0 +1,95 @@
+/* Error fallback + offline banner. Fixed brand palette so it reads even if theme tokens failed. */
+.err-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f6f3ee;
+  color: #0e2a47;
+}
+.err-screen--compact {
+  min-height: 60vh;
+  background: transparent;
+}
+.err-card {
+  width: 100%;
+  max-width: 560px;
+  padding: clamp(24px, 5vw, 44px);
+  background: #fff;
+  border: 1px solid rgba(14, 42, 71, 0.14);
+  border-top: 6px solid #ff6b00;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -24px rgba(7, 21, 38, 0.35);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.err-eyebrow {
+  margin: 0 0 12px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b54a00;
+}
+.err-title {
+  margin: 0 0 12px;
+  font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem);
+  line-height: 1.15;
+  color: #0e2a47;
+}
+.err-body {
+  margin: 0 0 24px;
+  line-height: 1.6;
+  color: #2b3a4b;
+}
+.err-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.err-screen .btn--primary {
+  background: #ff6b00;
+  color: #0e2a47;
+}
+.err-screen .err-ghost {
+  color: #0e2a47;
+  border-color: rgba(14, 42, 71, 0.32);
+}
+.err-help {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #5f6670;
+}
+.err-help a {
+  color: #0e2a47;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.err-dev {
+  margin-top: 20px;
+  max-height: 200px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+  color: #b42318;
+}
+
+.offline-banner {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: #0e2a47;
+  color: #f6f3ee;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-bottom: 3px solid #ff6b00;
+}

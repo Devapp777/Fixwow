@@ -13,6 +13,8 @@ import { jumpTo } from '../motion/motionState';
 import Preloader from '../motion/Preloader';
 import { useRichPointer } from '../motion/useMedia';
 import { useI18n } from '../../i18n';
+import ErrorBoundary from '../errors/ErrorBoundary';
+import OfflineBanner from '../errors/OfflineBanner';
 import './chrome.css';
 
 // Desktop-only flourish: kept out of the main chunk.
@@ -80,6 +82,7 @@ export default function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">{t('nav.skip')}</a>
+      <OfflineBanner />
       <SmoothScroll />
       <Navbar />
       <AnimatePresence mode="wait" initial={false} onExitComplete={onExitComplete}>
@@ -97,7 +100,9 @@ export default function Layout() {
           }
           style={{ outline: 'none' }}
         >
-          <Suspense fallback={<PageFallback />}>{outlet}</Suspense>
+          <ErrorBoundary resetKey={location.pathname} compact>
+            <Suspense fallback={<PageFallback />}>{outlet}</Suspense>
+          </ErrorBoundary>
           {!reduce && <Curtain />}
         </motion.main>
       </AnimatePresence>

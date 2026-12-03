@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
+import RouteError from './components/errors/RouteError';
 
 // Route-level code splitting: everything except the home page loads on demand.
 const Services = lazy(() => import('./pages/Services'));
@@ -31,6 +32,7 @@ const router = createBrowserRouter(
     {
       path: '/',
       element: <Layout />,
+      errorElement: <RouteError />,
       children: [
         { index: true, element: <Home /> },
         { path: 'in/:city', element: <CityLanding /> },
