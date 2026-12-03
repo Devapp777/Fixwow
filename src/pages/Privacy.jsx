@@ -1,5 +1,6 @@
 import usePageMeta from '../components/ui/usePageMeta';
 import { companyInfo } from '../data/companyInfo';
+import { isConnected, paymentsEnabled } from '../lib/config';
 import LegalLayout from './LegalLayout';
 import DataRequestForm from '../components/DataRequestForm';
 
@@ -33,8 +34,28 @@ const sections = [
             <tr><td>Device data: preferred city, language and theme, cart</td><td>Stored in your browser’s local storage only</td></tr>
           </tbody>
         </table>
-        <p>We do not collect or store payment card details. If you choose to pay online, the payment is handled entirely by Razorpay; we only receive the payment status and reference. We do not knowingly collect data of children under 18; bookings must be made by an adult.</p>
+        {isConnected ? (
+          <p>We do not collect or store payment card details.{paymentsEnabled && ' If you choose to pay online, the payment is handled entirely by Razorpay; we only receive the payment status and reference.'} We do not knowingly collect data of children under 18; bookings must be made by an adult.</p>
+        ) : (
+          <p>We do not collect or store payment card details, and this version of the site does not take online payments. We do not knowingly collect data of children under 18; bookings must be made by an adult.</p>
+        )}
       </>
+    ),
+  },
+  {
+    id: 'storage',
+    title: 'Where your data is stored',
+    body: isConnected ? (
+      <p>
+        Bookings, orders and form submissions are sent over HTTPS to our database hosted in India (Supabase on AWS, Mumbai
+        region). Your preferred city, language, theme and cart are also kept in your browser’s local storage.
+      </p>
+    ) : (
+      <p>
+        This version of the site runs in preview mode: booking data, orders and forms you fill in stay in your browser’s local
+        storage on this device and are <strong>not sent to FixWow servers</strong>. Clearing your browser data removes them. To
+        actually book a job, call <a href={companyInfo.phoneHref}>{companyInfo.phone}</a> or WhatsApp us.
+      </p>
     ),
   },
   {
@@ -69,7 +90,11 @@ const sections = [
     body: (
       <ul>
         <li><strong>The technician or partner workshop</strong> assigned to your job — only your name, phone, address and job details.</li>
-        <li><strong>Data Processors</strong> who help us run the service (database hosting in India on Supabase/AWS Mumbai, SMS/WhatsApp messaging, Razorpay for optional online payments), bound by contract to use it only on our instructions.</li>
+        {isConnected ? (
+          <li><strong>Data Processors</strong> who help us run the service (database hosting in India on Supabase/AWS Mumbai, SMS/WhatsApp messaging{paymentsEnabled ? ', Razorpay for optional online payments' : ''}), bound by contract to use it only on our instructions.</li>
+        ) : (
+          <li><strong>No online processors on this site.</strong> In this preview version, bookings, orders and forms you fill in are saved in your own browser’s local storage only and are not sent to FixWow servers or any third-party processor. If you call or WhatsApp us, we handle what you share directly.</li>
+        )}
         <li><strong>Government authorities</strong> when required by law.</li>
       </ul>
     ),
@@ -99,15 +124,19 @@ const sections = [
           <li>nominate another person to exercise these rights in case of death or incapacity;</li>
           <li>grievance redressal, and to complain to the Data Protection Board of India if you are not satisfied with our response.</li>
         </ul>
-        <p>Use the form below, or email <a href={`mailto:${companyInfo.privacyEmail}`}>{companyInfo.privacyEmail}</a> from your registered number’s WhatsApp or include it in your email so we can verify you.</p>
-        <DataRequestForm />
+        {isConnected ? (
+          <p>Use the form below, or email <a href={`mailto:${companyInfo.privacyEmail}`}>{companyInfo.privacyEmail}</a> from your registered number’s WhatsApp or include it in your email so we can verify you.</p>
+        ) : (
+          <p>Email <a href={`mailto:${companyInfo.privacyEmail}`}>{companyInfo.privacyEmail}</a> and include your registered mobile number so we can verify you. Data you entered on this preview site lives only in your browser; clearing site data erases it.</p>
+        )}
+        {isConnected && <DataRequestForm />}
       </>
     ),
   },
   {
     id: 'security',
     title: 'Security',
-    body: <p>We use reasonable security safeguards, including encrypted connections (HTTPS) and access controls for staff. If a personal data breach occurs, we will inform affected users and the Data Protection Board as required by law.</p>,
+    body: <p>We use reasonable security safeguards, including encrypted connections (HTTPS){isConnected ? ' and access controls for staff' : ''}. If a personal data breach occurs, we will inform affected users and the Data Protection Board as required by law.</p>,
   },
   {
     id: 'grievance',
