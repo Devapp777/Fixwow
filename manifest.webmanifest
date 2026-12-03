@@ -1,0 +1,17 @@
+{
+  "name": "FixWow",
+  "short_name": "FixWow",
+  "description": "Doorstep repairs and home services across Karnataka.",
+  "id": "/Fixwow/",
+  "start_url": "/Fixwow/",
+  "scope": "/Fixwow/",
+  "display": "standalone",
+  "theme_color": "#0e2a47",
+  "background_color": "#f6f3ee",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

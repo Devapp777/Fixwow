@@ -7,21 +7,39 @@
     <meta name="description" content="Doorstep repairs and home services across Karnataka — bikes, cars, appliances, wiring, plumbing, painting and cleaning, plus certified refurbished cars, bikes and electronics. Live in Bengaluru." />
     <meta name="theme-color" content="#f6f3ee" />
     <link rel="icon" type="image/svg+xml" href="/Fixwow/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/Fixwow/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/Fixwow/apple-touch-icon.png" />
+    <link rel="manifest" href="/Fixwow/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FixWow" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://devapp777.github.io/Fixwow/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="FixWow" />
     <meta property="og:title" content="FixWow — Doorstep repairs & home services in Karnataka" />
-    <meta property="og:description" content="Rate card upfront, pay after service, 30-day rework guarantee. Live in Bengaluru, opening across Karnataka." />
+    <meta property="og:description" content="Doorstep repairs and home services across Karnataka — bikes, cars, appliances, wiring, plumbing, painting and cleaning, plus certified refurbished cars, bikes and electronics. Live in Bengaluru." />
+    <meta property="og:url" content="https://devapp777.github.io/Fixwow/" />
     <meta property="og:image" content="https://devapp777.github.io/Fixwow/img/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FixWow — doorstep repairs across Karnataka" />
     <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@fixwow_india" />
+    <meta name="twitter:title" content="FixWow — Doorstep repairs & home services in Karnataka" />
+    <meta name="twitter:description" content="Doorstep repairs and home services across Karnataka — bikes, cars, appliances, wiring, plumbing, painting and cleaning, plus certified refurbished cars, bikes and electronics. Live in Bengaluru." />
+    <meta name="twitter:image" content="https://devapp777.github.io/Fixwow/img/og-image.jpg" />
+    <meta name="twitter:image:alt" content="FixWow — doorstep repairs across Karnataka" />
 
     <!-- Bricolage Grotesque (display) · Inter (body) · Noto Sans Kannada (ಕನ್ನಡ, loaded only when Kannada glyphs render) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preload" as="image" type="image/webp" href="/Fixwow/img/hero-technician-720.webp" media="(max-width: 959px)" />
-    <link rel="preload" as="image" type="image/webp" href="/Fixwow/img/hero-technician-1280.webp" media="(min-width: 960px)" />
+    <!-- Fonts load without blocking first paint (display=swap; system fallback until ready). -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" /></noscript>
+    <!-- Hero image (home and /in/* only; stripped from other routes at build). -->
+    <link rel="preload" as="image" type="image/webp" data-hero-preload href="/Fixwow/img/hero-technician-720.webp" media="(max-width: 959px)" />
+    <link rel="preload" as="image" type="image/webp" data-hero-preload href="/Fixwow/img/hero-technician-1280.webp" media="(min-width: 960px)" fetchpriority="high" />
     <script>
       // Apply saved theme before first paint to avoid a flash.
       try {
@@ -30,15 +48,21 @@
         if (localStorage.getItem('fixwow:v2:lang') === 'kn') document.documentElement.lang = 'kn';
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="/Fixwow/assets/index-BqcSRhvT.js"></script>
+    <script type="module" crossorigin src="/Fixwow/assets/index-B80XEe-e.js"></script>
     <link rel="modulepreload" crossorigin href="/Fixwow/assets/rolldown-runtime-hePW80VL.js">
     <link rel="modulepreload" crossorigin href="/Fixwow/assets/motion-DilRuuP-.js">
     <link rel="modulepreload" crossorigin href="/Fixwow/assets/react-BFwg663u.js">
-    <link rel="modulepreload" crossorigin href="/Fixwow/assets/router-DWl7dtvT.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/router-BLHcVK-B.js">
     <link rel="modulepreload" crossorigin href="/Fixwow/assets/createLucideIcon-lEAj3NFx.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/overlay-Dn37oAK7.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/usePageMeta-D6LFoPyL.js">
     <link rel="modulepreload" crossorigin href="/Fixwow/assets/storage-Cw34R46Q.js">
     <link rel="modulepreload" crossorigin href="/Fixwow/assets/format-CO8A-j4j.js">
-    <link rel="stylesheet" crossorigin href="/Fixwow/assets/index-CRUO4wj-.css">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/validation-CL84xyLd.js">
+    <link rel="modulepreload" crossorigin href="/Fixwow/assets/SplitText-C7BwpHKl.js">
+    <link rel="stylesheet" crossorigin href="/Fixwow/assets/overlay-BFf0jfOW.css">
+    <link rel="stylesheet" crossorigin href="/Fixwow/assets/index-wamhxqb8.css">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":["HomeAndConstructionBusiness","AutoRepair"],"@id":"https://devapp777.github.io/Fixwow/#business","name":"FixWow","description":"Doorstep repairs and home services across Karnataka — bikes, cars, appliances, wiring, plumbing, painting and cleaning, plus certified refurbished cars, bikes and electronics. Live in Bengaluru.","url":"https://devapp777.github.io/Fixwow/","logo":"https://devapp777.github.io/Fixwow/icons/icon-512.png","image":"https://devapp777.github.io/Fixwow/img/og-image.jpg","telephone":"+91 9019088160","email":"support@fixwow.in","address":{"@type":"PostalAddress","streetAddress":"117 Vijayaraja Estates, Beside Shobha City, Chokkana Halli","addressLocality":"Bengaluru","addressRegion":"Karnataka","postalCode":"560064","addressCountry":"IN"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"07:00","closes":"22:00"}],"areaServed":[{"@type":"State","name":"Karnataka"},{"@type":"City","name":"Bengaluru"},{"@type":"City","name":"Mysuru"},{"@type":"City","name":"Mangaluru"},{"@type":"City","name":"Hubballi-Dharwad"},{"@type":"City","name":"Belagavi"},{"@type":"City","name":"Kalaburagi"},{"@type":"City","name":"Davanagere"},{"@type":"City","name":"Ballari"},{"@type":"City","name":"Shivamogga"},{"@type":"City","name":"Tumakuru"},{"@type":"City","name":"Udupi"},{"@type":"City","name":"Vijayapura"}],"sameAs":["https://instagram.com/fixwow_india","https://facebook.com/fixwow.official","https://twitter.com/fixwow_india","https://linkedin.com/company/fixwow"]}</script>
   </head>
   <body>
     <noscript>FixWow needs JavaScript to book services. Call +91 90190 88160 or WhatsApp us.</noscript>
